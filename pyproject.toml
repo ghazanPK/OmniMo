@@ -1,0 +1,74 @@
+[build-system]
+requires      = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name        = "omnimo"
+dynamic     = ["version"]
+description = "Unified motion capture processing library for research"
+readme      = "README.md"
+license      = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.12"
+
+keywords = [
+    "motion capture", "mocap", "BVH", "SMPL", "gesture",
+    "human motion", "deep learning", "animation",
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+
+
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pyyaml>=6.0",
+    "pandas>=2.0",
+    "tqdm>=4.65",
+]
+
+[project.optional-dependencies]
+viz = [
+    "matplotlib>=3.7",
+]
+torch = [
+    "torch>=2.0",
+]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "pre-commit",
+]
+ml = ["scikit-learn>=1.4"]
+all = ["matplotlib>=3.7","torch>=2","scikit-learn>=1.4"]
+
+[project.scripts]
+omnimo = "omnimo.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "omnimo.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["omnimo*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"omnimo.sjs" = ["unity_humanoid.yaml"]
+"omnimo.datasets" = ["recipes/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true

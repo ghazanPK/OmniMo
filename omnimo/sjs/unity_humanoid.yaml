@@ -1,0 +1,410 @@
+# OmniMo — Shared Joint Space (SJS)
+# Based on Unity Humanoid Rig
+#
+# This file is the single source of truth for the joint topology,
+# indices, and rest-pose offsets used throughout OmniMo.
+#
+# Researchers: copy this file and modify offsets to define a custom
+# reference skeleton for bone length normalization.
+# The joint names, parent relationships, and indices must remain unchanged.
+#
+# Coordinate system: Y-up, left-handed (Unity convention)
+# Offsets: metres, in local parent space, at T-pose
+# Index: column position in (T, J, 3, 3) pose arrays — never change these
+
+joints:
+
+  # ── Root ──────────────────────────────────────────────────────────────
+  Hips:
+    parent: null
+    offset: [0.0, 0.0, 0.0]
+    index: 0
+
+  # ── Spine chain ───────────────────────────────────────────────────────
+  Spine:
+    parent: Hips
+    offset: [0.0, 0.1, 0.0]
+    index: 1
+
+  Chest:
+    parent: Spine
+    offset: [0.0, 0.11, 0.0]
+    index: 2
+
+  UpperChest:
+    parent: Chest
+    offset: [0.0, 0.11, 0.0]
+    index: 3
+
+  Neck:
+    parent: UpperChest
+    offset: [0.0, 0.11, 0.0]
+    index: 4
+
+  Head:
+    parent: Neck
+    offset: [0.0, 0.12, 0.0]
+    index: 5
+
+  # ── Left arm chain ────────────────────────────────────────────────────
+  LeftShoulder:
+    parent: UpperChest
+    offset: [-0.06, 0.08, 0.0]
+    index: 6
+
+  LeftUpperArm:
+    parent: LeftShoulder
+    offset: [-0.12, 0.0, 0.0]
+    index: 7
+
+  LeftLowerArm:
+    parent: LeftUpperArm
+    offset: [-0.28, 0.0, 0.0]
+    index: 8
+
+  LeftHand:
+    parent: LeftLowerArm
+    offset: [-0.24, 0.0, 0.0]
+    index: 9
+
+  # ── Right arm chain ───────────────────────────────────────────────────
+  RightShoulder:
+    parent: UpperChest
+    offset: [0.06, 0.08, 0.0]
+    index: 10
+
+  RightUpperArm:
+    parent: RightShoulder
+    offset: [0.12, 0.0, 0.0]
+    index: 11
+
+  RightLowerArm:
+    parent: RightUpperArm
+    offset: [0.28, 0.0, 0.0]
+    index: 12
+
+  RightHand:
+    parent: RightLowerArm
+    offset: [0.24, 0.0, 0.0]
+    index: 13
+
+  # ── Left leg chain ────────────────────────────────────────────────────
+  LeftUpperLeg:
+    parent: Hips
+    offset: [-0.1, -0.05, 0.0]
+    index: 14
+
+  LeftLowerLeg:
+    parent: LeftUpperLeg
+    offset: [0.0, -0.42, 0.0]
+    index: 15
+
+  LeftFoot:
+    parent: LeftLowerLeg
+    offset: [0.0, -0.42, 0.0]
+    index: 16
+
+  LeftToes:
+    parent: LeftFoot
+    offset: [0.0, -0.06, 0.12]
+    index: 17
+
+  # ── Right leg chain ───────────────────────────────────────────────────
+  RightUpperLeg:
+    parent: Hips
+    offset: [0.1, -0.05, 0.0]
+    index: 18
+
+  RightLowerLeg:
+    parent: RightUpperLeg
+    offset: [0.0, -0.42, 0.0]
+    index: 19
+
+  RightFoot:
+    parent: RightLowerLeg
+    offset: [0.0, -0.42, 0.0]
+    index: 20
+
+  RightToes:
+    parent: RightFoot
+    offset: [0.0, -0.06, 0.12]
+    index: 21
+
+  # ── Left hand fingers ─────────────────────────────────────────────────
+  # Default pose: T-pose (identity rotations) when dataset has no finger data
+  #
+  # THUMB SLOTS — what they mean anatomically
+  # -----------------------------------------
+  # The three thumb slots are NOT the same bones as the three finger slots,
+  # and the names actively mislead. SJS is Unity Humanoid, so this is Unity's
+  # definition rather than one OmniMo is free to choose.
+  #
+  # A finger has four bones — metacarpal, proximal, middle, distal — but its
+  # metacarpal is fused into the palm, leaving three mobile. A thumb has three
+  # bones — metacarpal, proximal, distal — and ALL THREE are mobile, because
+  # the thumb metacarpal articulates at the saddle-shaped carpometacarpal
+  # joint. Both digits therefore get three slots, holding different bones:
+  #
+  #   slot          thumb: sits at / drives     finger: sits at / drives
+  #   Proximal      CMC     / metacarpal        MCP / proximal phalanx
+  #   Intermediate  MCP     / proximal phalanx  PIP / middle phalanx
+  #   Distal        IP      / distal phalanx    DIP / distal phalanx
+  #
+  # Map the three mobile thumb joints in anatomical order. Omit palm
+  # helpers and tip markers. Keep the distal joint rotation even when
+  # the joint has no children. These are generic reference offsets.
+
+  LeftThumbProximal:
+    parent: LeftHand
+    offset: [-0.03, 0.0, 0.025]
+    index: 22
+
+  LeftThumbIntermediate:
+    parent: LeftThumbProximal
+    offset: [-0.04, 0.0, 0.0]
+    index: 23
+
+  LeftThumbDistal:
+    parent: LeftThumbIntermediate
+    offset: [-0.03, 0.0, 0.0]
+    index: 24
+
+  LeftIndexProximal:
+    parent: LeftHand
+    offset: [-0.09, 0.0, 0.01]
+    index: 25
+
+  LeftIndexIntermediate:
+    parent: LeftIndexProximal
+    offset: [-0.04, 0.0, 0.0]
+    index: 26
+
+  LeftIndexDistal:
+    parent: LeftIndexIntermediate
+    offset: [-0.03, 0.0, 0.0]
+    index: 27
+
+  LeftMiddleProximal:
+    parent: LeftHand
+    offset: [-0.09, 0.0, 0.0]
+    index: 28
+
+  LeftMiddleIntermediate:
+    parent: LeftMiddleProximal
+    offset: [-0.04, 0.0, 0.0]
+    index: 29
+
+  LeftMiddleDistal:
+    parent: LeftMiddleIntermediate
+    offset: [-0.03, 0.0, 0.0]
+    index: 30
+
+  LeftRingProximal:
+    parent: LeftHand
+    offset: [-0.09, 0.0, -0.01]
+    index: 31
+
+  LeftRingIntermediate:
+    parent: LeftRingProximal
+    offset: [-0.04, 0.0, 0.0]
+    index: 32
+
+  LeftRingDistal:
+    parent: LeftRingIntermediate
+    offset: [-0.03, 0.0, 0.0]
+    index: 33
+
+  LeftLittleProximal:
+    parent: LeftHand
+    offset: [-0.08, 0.0, -0.025]
+    index: 34
+
+  LeftLittleIntermediate:
+    parent: LeftLittleProximal
+    offset: [-0.03, 0.0, 0.0]
+    index: 35
+
+  LeftLittleDistal:
+    parent: LeftLittleIntermediate
+    offset: [-0.02, 0.0, 0.0]
+    index: 36
+
+  # ── Right hand fingers ────────────────────────────────────────────────
+
+  RightThumbProximal:
+    parent: RightHand
+    offset: [0.03, 0.0, 0.025]
+    index: 37
+
+  RightThumbIntermediate:
+    parent: RightThumbProximal
+    offset: [0.04, 0.0, 0.0]
+    index: 38
+
+  RightThumbDistal:
+    parent: RightThumbIntermediate
+    offset: [0.03, 0.0, 0.0]
+    index: 39
+
+  RightIndexProximal:
+    parent: RightHand
+    offset: [0.09, 0.0, 0.01]
+    index: 40
+
+  RightIndexIntermediate:
+    parent: RightIndexProximal
+    offset: [0.04, 0.0, 0.0]
+    index: 41
+
+  RightIndexDistal:
+    parent: RightIndexIntermediate
+    offset: [0.03, 0.0, 0.0]
+    index: 42
+
+  RightMiddleProximal:
+    parent: RightHand
+    offset: [0.09, 0.0, 0.0]
+    index: 43
+
+  RightMiddleIntermediate:
+    parent: RightMiddleProximal
+    offset: [0.04, 0.0, 0.0]
+    index: 44
+
+  RightMiddleDistal:
+    parent: RightMiddleIntermediate
+    offset: [0.03, 0.0, 0.0]
+    index: 45
+
+  RightRingProximal:
+    parent: RightHand
+    offset: [0.09, 0.0, -0.01]
+    index: 46
+
+  RightRingIntermediate:
+    parent: RightRingProximal
+    offset: [0.04, 0.0, 0.0]
+    index: 47
+
+  RightRingDistal:
+    parent: RightRingIntermediate
+    offset: [0.03, 0.0, 0.0]
+    index: 48
+
+  RightLittleProximal:
+    parent: RightHand
+    offset: [0.08, 0.0, -0.025]
+    index: 49
+
+  RightLittleIntermediate:
+    parent: RightLittleProximal
+    offset: [0.03, 0.0, 0.0]
+    index: 50
+
+  RightLittleDistal:
+    parent: RightLittleIntermediate
+    offset: [0.02, 0.0, 0.0]
+    index: 51
+
+# ── Joint presets ─────────────────────────────────────────────────────────
+# Used by JointSelector. Hips is always included as the structural root.
+
+presets:
+  upper_body:
+    - Hips
+    - Spine
+    - Chest
+    - UpperChest
+    - Neck
+    - Head
+    - LeftShoulder
+    - LeftUpperArm
+    - LeftLowerArm
+    - LeftHand
+    - RightShoulder
+    - RightUpperArm
+    - RightLowerArm
+    - RightHand
+
+  spine:
+    - Hips
+    - Spine
+    - Chest
+    - UpperChest
+    - Neck
+    - Head
+
+  lower_body:
+    - Hips
+    - LeftUpperLeg
+    - LeftLowerLeg
+    - LeftFoot
+    - LeftToes
+    - RightUpperLeg
+    - RightLowerLeg
+    - RightFoot
+    - RightToes
+
+  hands:
+    - Hips
+    - LeftHand
+    - LeftThumbProximal
+    - LeftThumbIntermediate
+    - LeftThumbDistal
+    - LeftIndexProximal
+    - LeftIndexIntermediate
+    - LeftIndexDistal
+    - LeftMiddleProximal
+    - LeftMiddleIntermediate
+    - LeftMiddleDistal
+    - LeftRingProximal
+    - LeftRingIntermediate
+    - LeftRingDistal
+    - LeftLittleProximal
+    - LeftLittleIntermediate
+    - LeftLittleDistal
+    - RightHand
+    - RightThumbProximal
+    - RightThumbIntermediate
+    - RightThumbDistal
+    - RightIndexProximal
+    - RightIndexIntermediate
+    - RightIndexDistal
+    - RightMiddleProximal
+    - RightMiddleIntermediate
+    - RightMiddleDistal
+    - RightRingProximal
+    - RightRingIntermediate
+    - RightRingDistal
+    - RightLittleProximal
+    - RightLittleIntermediate
+    - RightLittleDistal
+
+  full_body:
+    - Hips
+    - Spine
+    - Chest
+    - UpperChest
+    - Neck
+    - Head
+    - LeftShoulder
+    - LeftUpperArm
+    - LeftLowerArm
+    - LeftHand
+    - RightShoulder
+    - RightUpperArm
+    - RightLowerArm
+    - RightHand
+    - LeftUpperLeg
+    - LeftLowerLeg
+    - LeftFoot
+    - LeftToes
+    - RightUpperLeg
+    - RightLowerLeg
+    - RightFoot
+    - RightToes
+
+# ── Missing hand behaviour ────────────────────────────────────────────────
+# When a dataset has no finger joints, hand joints are filled with:
+#   'identity' → T-pose (all rotations = identity matrix)
+hand_default: identity
