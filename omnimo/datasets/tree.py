@@ -11,7 +11,6 @@ import hashlib
 import json
 import os
 import re
-import sys
 import warnings
 import zipfile
 from collections.abc import Iterator
@@ -865,7 +864,7 @@ class Dataset:
     def _apply_split(self, split: str) -> None:
         """Apply a declared split. Datasets from different releases may share captures."""
         declared = (self.config or {}).get('splits') or {}
-        if declared:
+        if isinstance(declared, dict) and declared:
             wanted = {str(g) for g in (declared.get(split) or [])}
             if not wanted:
                 raise KeyError(
@@ -1202,8 +1201,8 @@ def _resolve(name: str) -> tuple[Path, dict | None, Path | None]:
     raise FileNotFoundError(
         f'No processed tree for {name!r}. Tried:\n  '
         + '\n  '.join(tried or ['nothing — neither a config nor an env var names one'])
-        + f'\n\nEither point OMNIMO_PROCESSED_ROOT at the parent of the trees, '
-          f'or pass the processed tree directly to load_dataset().'
+        + '\n\nEither point OMNIMO_PROCESSED_ROOT at the parent of the trees, '
+          'or pass the processed tree directly to load_dataset().'
     )
 
 
@@ -1239,6 +1238,7 @@ def load_dataset(
     raw: str | Path | None = None,
     workers:  int | None = None,
     check_provenance: bool = True,
+    **build_options,
 ) -> Dataset:
     """Open a processed tree by path or name, optionally filtering groups or split.
 
@@ -1247,8 +1247,11 @@ def load_dataset(
     path requires a matching local recipe and builder.
     """
     path = Path(name_or_path)
+    if build_options and not build:
+        raise TypeError("Additional build options require build=True.")
     if build:
-        path = build_dataset(str(name_or_path), groups=groups, workers=workers, out=out, raw=raw)
+        path = build_dataset(str(name_or_path), groups=groups, workers=workers, out=out,
+                             raw=raw, **build_options)
     if path.is_dir():
         summary_path = path / "dataset.json"
         identity = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}

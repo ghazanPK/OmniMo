@@ -1,0 +1,49 @@
+name: babel
+version: 1.0.0
+roots:
+  raw: ${DATASETS}/babel
+  amass_tree: null
+output: ${DATASETS}/processed/babel
+files:
+  train:
+    split: train
+    origin: primary
+  val:
+    split: val
+    origin: primary
+  test:
+    split: test
+    origin: primary
+  extra_train:
+    split: train
+    origin: extra
+  extra_val:
+    split: val
+    origin: extra
+group_by: constituent_dataset
+amass_group:
+  ACCAD: ACCAD
+  BMLmovi: BMLmovi
+  BMLrub: BMLrub
+  CMU: CMU
+  DFaust67: DFaust
+  EKUT: EKUT
+  EyesJapanDataset: Eyes_Japan_Dataset
+  HumanEva: HumanEva
+  KIT: KIT
+  MPIHDM05: HDM05
+  MPILimits: PosePrior
+  MPImosh: MoSh
+  SFU: SFU
+  SSMsynced: SSM
+  TCDhandMocap: TCDHands
+  TotalCapture: TotalCapture
+  Transitionsmocap: Transitions
+target_fps: 30.0
+integrity:
+  max_duration_ratio: 1.25
+intervals:
+  rounding: round
+  min_length: 1
+  clamp: true
+published_output: true

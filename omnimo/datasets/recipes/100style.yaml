@@ -1,0 +1,254 @@
+name: 100style
+version: 1.1.0
+roots:
+  raw: ${DATASETS}/100STYLE/100STYLE
+output: ${DATASETS}/processed/100style-1.1.1
+published_output: true
+discover: '*/*.bvh'
+filename: (?P<style>[A-Za-z]+)_(?P<suffix>BR|BW|FR|FW|ID|SR|SW|TR1|TR2|TR3)
+suffixes:
+  BR:
+    name: Backward Run
+  BW:
+    name: Backward Walk
+  FR:
+    name: Forward Run
+  FW:
+    name: Forward Walk
+  ID:
+    name: Idle
+  SR:
+    name: Sideways Run
+  SW:
+    name: Sideways Walk
+  TR1:
+    name: Transition
+  TR2:
+    name: Transition (continued)
+  TR3:
+    name: Transition (continued)
+cuts_file: Frame_Cuts.csv
+parser: 100style
+target_fps: 30
+resample: true
+motion_format:
+  rotations: sixd
+  root: world
+  dtype: float32
+group_by: style
+integrity:
+  reference_clock: none
+  expected_source_fps: 60
+  expected_joints: 23
+  exclude: []
+intervals:
+  rounding: round
+  min_length: 1
+  clamp: true
+modalities:
+  audio:
+    present: false
+styles:
+  Aeroplane:
+    id: 0
+  Akimbo:
+    id: 1
+  Angry:
+    id: 2
+  ArmsAboveHead:
+    id: 3
+  ArmsBehindBack:
+    id: 4
+  ArmsBySide:
+    id: 5
+  ArmsFolded:
+    id: 6
+  Balance:
+    id: 7
+  BeatChest:
+    id: 8
+  BentForward:
+    id: 9
+  BentKnees:
+    id: 10
+  BigSteps:
+    id: 11
+  BouncyLeft:
+    id: 12
+  BouncyRight:
+    id: 13
+  Cat:
+    id: 14
+  Chicken:
+    id: 15
+  CrossOver:
+    id: 16
+  Crouched:
+    id: 17
+  CrowdAvoidance:
+    id: 18
+  Depressed:
+    id: 19
+  Dinosaur:
+    id: 20
+  DragLeftLeg:
+    id: 21
+  DragRightLeg:
+    id: 22
+  Drunk:
+    id: 23
+  DuckFoot:
+    id: 24
+  Elated:
+    id: 25
+  FairySteps:
+    id: 26
+  Flapping:
+    id: 27
+  FlickLegs:
+    id: 28
+  Followed:
+    id: 29
+  GracefulArms:
+    id: 30
+  HandsBetweenLegs:
+    id: 31
+  HandsInPockets:
+    id: 32
+  Heavyset:
+    id: 33
+  HighKnees:
+    id: 34
+  InTheDark:
+    id: 35
+  KarateChop:
+    id: 36
+  Kick:
+    id: 37
+  LawnMower:
+    id: 38
+  LeanBack:
+    id: 39
+  LeanLeft:
+    id: 40
+  LeanRight:
+    id: 41
+  LeftHop:
+    id: 42
+  LegsApart:
+    id: 43
+  LimpLeft:
+    id: 44
+  LimpRight:
+    id: 45
+  LookUp:
+    id: 46
+  Lunge:
+    id: 47
+  March:
+    id: 48
+  Monk:
+    id: 49
+  Morris:
+    id: 50
+  Neutral:
+    id: 51
+  Old:
+    id: 52
+  OnHeels:
+    id: 53
+  OnPhoneLeft:
+    id: 54
+  OnPhoneRight:
+    id: 55
+  OnToesBentForward:
+    id: 56
+  OnToesCrouched:
+    id: 57
+  PendulumHands:
+    id: 58
+  Penguin:
+    id: 59
+  PigeonToed:
+    id: 60
+  Proud:
+    id: 61
+  Punch:
+    id: 62
+  Quail:
+    id: 63
+  RaisedLeftArm:
+    id: 64
+  RaisedRightArm:
+    id: 65
+  RightHop:
+    id: 66
+  Roadrunner:
+    id: 67
+  Robot:
+    id: 68
+  Rocket:
+    id: 69
+  Rushed:
+    id: 70
+  ShieldedLeft:
+    id: 71
+  ShieldedRight:
+    id: 72
+  Skip:
+    id: 73
+  SlideFeet:
+    id: 74
+  SpinAntiClock:
+    id: 75
+  SpinClock:
+    id: 76
+  Star:
+    id: 77
+  StartStop:
+    id: 78
+  Stiff:
+    id: 79
+  Strutting:
+    id: 80
+  Superman:
+    id: 81
+  Swat:
+    id: 82
+  Sweep:
+    id: 83
+  Swimming:
+    id: 84
+  SwingArmsRound:
+    id: 85
+  SwingShoulders:
+    id: 86
+  Teapot:
+    id: 87
+  Tiptoe:
+    id: 88
+  TogetherStep:
+    id: 89
+  TwoFootJump:
+    id: 90
+  WalkingStickLeft:
+    id: 91
+  WalkingStickRight:
+    id: 92
+  Waving:
+    id: 93
+  WhirlArms:
+    id: 94
+  WideLegs:
+    id: 95
+  WiggleHips:
+    id: 96
+  WildArms:
+    id: 97
+  WildLegs:
+    id: 98
+  Zombie:
+    id: 99
+expected:
+  styles: 100
+  takes: 810

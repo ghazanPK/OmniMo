@@ -1,0 +1,66 @@
+name: twh
+version: 1.2.0
+roots:
+  raw: ${DATASETS}/TalkingWithHands32M
+  transcripts: ${DATASETS}/transcripts
+output: ${DATASETS}/processed/twh-1.2.1-floor-held
+published_output: true
+discover: mocap_data/*/take*.zip
+scratch: scratch
+member: take(?P<take>\d+)_(?P<fingers>hasFingers|noFingers)_(?P<ptype>deep|shallow)(?P<pid>\d+)_(?P<scale>noscale_local|scale_local)
+parser: twh
+target_fps: 30
+resample: true
+motion_format:
+  rotations: sixd
+  root: world
+  dtype: float32
+group_by: participant
+integrity:
+  reference_clock: motion
+  expected_source_fps: 90
+  expected_joints: 83
+  require_equal_frames_per_take: false
+  on_frame_mismatch: truncate
+  min_frames_out: 90
+  exclude: []
+intervals:
+  rounding: round
+  min_length: 1
+  clamp: true
+modalities:
+  audio:
+    path: '{raw}/audio_data/{session}/take{take}.zip'
+    required: false
+    note: privacy-masked segments are ZEROED, not removed; an all-zero span is data
+    member: take{take}_{participant}.wav
+    mixed_member: take{take}.wav
+    per_participant: true
+    sample_rate: 44100
+  conversations:
+    path: '{raw}/configs/conversations.json'
+    reader: json
+    note: which takes are conversations; the rest are range-of-motion
+  transcript:
+    path: '{transcripts}/twh/{session}_{take}_{participant}.json'
+    reader: whisper_json
+    source: asr
+    model: large-v3
+    words: true
+    required: false
+    note: privacy-masked spans are silent, so ASR leaves real but unmarked holes
+    clock: audio
+    offset_s: 0.0
+    max_duration_gap_s: 1.0
+expected:
+  sessions: 32
+  zips: 516
+  records: 962
+  participants: 37
+known:
+  missing_shallow: []
+  no_fingers_expected: 522
+  has_fingers_expected: 440
+  noscale_expected: 1
+geometry:
+  dyad: facing

@@ -1,0 +1,26 @@
+name: mpi_embm
+version: 0.2.0-partial
+parser: mpi_embm
+roots:
+  raw: ${DATASETS}/MPI-EMBM/extracted/bvh
+output: ${DATASETS}/processed/mpi_embm-0.2.1-partial
+published_output: true
+target_fps: 30
+source_fps: 120
+group_by: actor
+source_coverage:
+  complete: false
+  note: Full release inventory unverified.
+expected: {}
+labels:
+- amusement
+- anger
+- disgust
+- fear
+- joy
+- neutral
+- pride
+- relief
+- sadness
+- shame
+- surprise

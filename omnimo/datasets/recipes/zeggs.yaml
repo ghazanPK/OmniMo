@@ -1,0 +1,57 @@
+name:    zeggs
+version: "1.1.0"
+roots:
+  raw: ${DATASETS}/ZEGGS
+output: ${DATASETS}/processed/zeggs-1.1.1
+published_output: true
+discover: 'clean/*.bvh'
+filename: '(?P<take>\d{3})_(?P<style>[A-Za-z]+)_(?P<index>\d+)(?P<mirror>_mirror)?_x_(?P<ratio>[\d_]+)'
+parser:     zeggs
+target_fps: 30
+resample:   true
+motion_format:
+  rotations: sixd
+  root:      world
+  dtype:     float32
+group_by: style
+integrity:
+  reference_clock:     audio
+  expected_source_fps:  60
+  expected_joints:      75
+  max_drift:
+    absolute: 0.5
+    relative: 0.01
+  exclude: []
+intervals:
+  rounding:   round
+  min_length: 1
+  clamp:      true
+modalities:
+  audio:
+    present: true
+    path:   '{raw}/clean/{stem}.wav'
+    reader: wav
+styles:
+  Neutral:       {id: 0}
+  Sad:           {id: 1}
+  Happy:         {id: 2}
+  Relaxed:       {id: 3}
+  Old:           {id: 4}
+  Angry:         {id: 5}
+  Agreement:     {id: 6}
+  Disagreement:  {id: 7}
+  Flirty:        {id: 8}
+  Pensive:       {id: 9}
+  Scared:        {id: 10}
+  Distracted:    {id: 11}
+  Sarcastic:     {id: 12}
+  Threatening:   {id: 13}
+  Still:         {id: 14}
+  Laughing:      {id: 15}
+  Sneaky:        {id: 16}
+  Tired:         {id: 17}
+  Speech:        {id: 18}
+expected:
+  styles:        19
+  takes:         67
+  mirror_takes:  67

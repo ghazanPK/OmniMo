@@ -3,20 +3,23 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from omnimo.core.clip import MotionClip
 from .transforms import RepresentationConverter, Standardizer, Pipeline as CorePipeline, CoordinateTransform
 
-try:
+if TYPE_CHECKING:
     from sklearn.base import BaseEstimator, TransformerMixin
-except ImportError:
-    class BaseEstimator:
-        pass
+else:
+    try:
+        from sklearn.base import BaseEstimator, TransformerMixin
+    except ImportError:
+        class BaseEstimator:
+            pass
 
-    class TransformerMixin:
-        pass
+        class TransformerMixin:
+            pass
 
 
 class Batch(list):
@@ -245,7 +248,7 @@ class RootTrack:
 
     def recover(self):
         yaw = self.facing + np.r_[0.,np.cumsum(self.turn)]
-        basis = Rotation.from_euler("Y",yaw).as_matrix()
+        basis = Rotation.from_euler("Y", yaw[:, None]).as_matrix()
         delta = self.delta
         if self.frame == "body":
             delta = (basis[:-1] @ delta[...,None])[...,0]
@@ -275,7 +278,7 @@ class RootMotion(_Step):
             if np.any(np.hypot(forward[:,0],forward[:,2])<1e-7):
                 raise ValueError("Vertical forward vector has undefined heading")
             yaw = np.unwrap(np.arctan2(forward[:,0],forward[:,2]))
-            inv = Rotation.from_euler("Y",-yaw).as_matrix()
+            inv = Rotation.from_euler("Y", -yaw[:, None]).as_matrix()
             delta = np.diff(path,axis=0)
             if self.frame=="body":
                 delta = (inv[:-1] @ delta[...,None])[...,0]

@@ -4,6 +4,8 @@
 __version__ = '0.4.0a1'
 __author__  = 'OmniMo Contributors'
 
+from pathlib import Path
+
 from omnimo.core.clip import MotionClip, MotionMetadata
 from omnimo.core.skeleton import Joint, Skeleton
 from omnimo.datasets.tree import Dataset, Group, Take, load_dataset
@@ -20,9 +22,9 @@ __all__ = [
 ]
 
 
-def load(path):
+def load(path: str | Path) -> MotionClip:
     """Read a native BVH or OmniMo clip without choosing a dataset."""
-    from .native import load as read
+    from .core.native import load as read
     return read(path)
 
 

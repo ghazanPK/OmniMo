@@ -46,7 +46,7 @@ class JointChannels:
     name:             str
     joint_index:      int
     position_columns: tuple[int, int, int] | None
-    rotation_columns: tuple[int, int, int]
+    rotation_columns: tuple[int, ...]
     rotation_order:   str
 
 
@@ -68,6 +68,7 @@ class BvhMotion:
     local_translations: np.ndarray
     fps:                float
     channels:           list[JointChannels]
+    native_values:      np.ndarray | None = None
 
     @property
     def num_frames(self) -> int:
@@ -82,12 +83,17 @@ def read_bvh(
     path:               str | Path,
     include_end_sites:  bool = True,
     on_frame_mismatch:  str = 'raise',
+    *,
+    native:             bool = False,
 ) -> BvhMotion:
     """Read a BVH file into a skeleton plus local rotation/translation arrays.
 
     Parameters
     ----------
     path : the .bvh file.
+    native : retain original sample columns and exact clock, and allow
+        sparse position and rotation axes. Dataset parsers keep their
+        strict channel contracts and rounded clock by default.
     on_frame_mismatch : what to do when the MOTION block holds fewer rows than
         the header declares.
 
@@ -134,8 +140,8 @@ def read_bvh(
             if line.strip().lower().startswith('frame time'):
                 break
 
-    specs, channels, num_channels = _parse_hierarchy(header_lines, include_end_sites)
-    num_frames, fps = _parse_motion_header(header_lines, path)
+    specs, channels, num_channels = _parse_hierarchy(header_lines, include_end_sites, native)
+    num_frames, fps = _parse_motion_header(header_lines, path, native)
 
     skeleton = Skeleton.from_hierarchy(specs, source_file=path)
 
@@ -151,9 +157,14 @@ def read_bvh(
         sep=r'\s+',
         header=None,
         dtype=np.float32,
-        nrows=num_frames,
+        nrows=None if native else num_frames,
     ).to_numpy()
 
+    if native and (frames.shape[0] != num_frames or not np.isfinite(frames).all()):
+        raise ValueError(
+            f'Expected {num_frames} complete finite frames. Found {len(frames)} rows. '
+            'Check the MOTION block and declared frame count.'
+        )
     if frames.shape[0] != num_frames:
         if on_frame_mismatch != 'truncate':
             raise ValueError(
@@ -195,6 +206,7 @@ def read_bvh(
         local_translations=local_translations,
         fps=fps,
         channels=channels,
+        native_values=frames if native else None,
     )
 
 
@@ -205,6 +217,7 @@ def read_bvh(
 def _parse_hierarchy(
     lines:             list[str],
     include_end_sites: bool,
+    native:            bool = False,
 ) -> tuple[list[tuple[str, str | None, np.ndarray]], list[JointChannels], int]:
     """Walk the HIERARCHY block and build skeleton specs plus channel layout.
 
@@ -266,6 +279,8 @@ def _parse_hierarchy(
         elif head == 'OFFSET':
             if len(tokens) < 4:
                 raise ValueError(f'Line {lineno}: OFFSET needs 3 values, got {len(tokens) - 1}.')
+            if not stack:
+                raise ValueError(f'Line {lineno}: OFFSET outside a joint.')
             name   = stack[-1]
             parent = stack[-2] if len(stack) > 1 else None
             offset = np.array(tokens[1:4], dtype=np.float32)
@@ -277,8 +292,12 @@ def _parse_hierarchy(
 
         elif head == 'CHANNELS':
             # End Sites never declare channels, so `stack[-1]` is a real joint.
+            if not stack or len(tokens) < 2:
+                raise ValueError(f'Line {lineno}: expected CHANNELS count inside a joint.')
             count = int(tokens[1])
             names = [t.lower() for t in tokens[2:2 + count]]
+            if native and (len(names) != count or len(set(names)) != count or count != len(tokens)-2):
+                raise ValueError(f'Line {lineno}: expected {count} distinct channel names.')
             joint_name = stack[-1]
 
             joint_index = _index_of(specs, joint_name)
@@ -288,7 +307,7 @@ def _parse_hierarchy(
                 )
 
             channels.append(
-                _build_joint_channels(joint_name, joint_index, names, next_column, lineno)
+                _build_joint_channels(joint_name, joint_index, names, next_column, lineno, native)
             )
             next_column += count
 
@@ -306,6 +325,7 @@ def _build_joint_channels(
     names:        list[str],
     first_column: int,
     lineno:       int,
+    native:       bool = False,
 ) -> JointChannels:
     """Turn one CHANNELS declaration into a column map.
 
@@ -333,12 +353,12 @@ def _build_joint_channels(
         else:
             position[axis] = column
 
-    if len(rotation) != 3:
+    if not native and len(rotation) != 3:
         raise ValueError(
             f'Line {lineno}: joint {joint_name!r} declares {len(rotation)} rotation '
             f'channels; exactly 3 are required.'
         )
-    if position and len(position) != 3:
+    if not native and position and len(position) != 3:
         raise ValueError(
             f'Line {lineno}: joint {joint_name!r} declares {len(position)} position '
             f'channels; a joint must have all 3 or none.'
@@ -348,9 +368,11 @@ def _build_joint_channels(
         name=joint_name,
         joint_index=joint_index,
         position_columns=(
-            (position['X'], position['Y'], position['Z']) if position else None
+            # Native sparse axes keep their OFFSET components.
+            (position.get('X', -1), position.get('Y', -1), position.get('Z', -1))
+            if position else None
         ),
-        rotation_columns=(rotation[0][1], rotation[1][1], rotation[2][1]),
+        rotation_columns=tuple(column for _, column in rotation),
         rotation_order=''.join(axis for axis, _ in rotation),
     )
 
@@ -374,7 +396,7 @@ def _index_of(
 # MOTION header
 # ---------------------------------------------------------------------------
 
-def _parse_motion_header(lines: list[str], path: Path) -> tuple[int, float]:
+def _parse_motion_header(lines: list[str], path: Path, native: bool = False) -> tuple[int, float]:
     """Extract the frame count and fps from the MOTION preamble."""
     num_frames: int | None = None
     frame_time: float | None = None
@@ -390,7 +412,7 @@ def _parse_motion_header(lines: list[str], path: Path) -> tuple[int, float]:
         raise ValueError(
             f'{path.name}: MOTION section is missing a "Frames:" or "Frame Time:" line.'
         )
-    if frame_time <= 0:
+    if not np.isfinite(frame_time) or frame_time <= 0:
         raise ValueError(f'{path.name}: Frame Time must be positive, got {frame_time}.')
 
     # Frame Time is seconds per frame; fps is its reciprocal.
@@ -405,6 +427,10 @@ def _parse_motion_header(lines: list[str], path: Path) -> tuple[int, float]:
     # tolerance is deliberately tight: 59.94 (NTSC) sits 0.06 away from 60 and
     # is a genuinely different rate, so it must survive unrounded.
     fps = 1.0 / frame_time
+    if native:
+        if num_frames < 1 or not np.isfinite(fps):
+            raise ValueError('Provide a finite frame rate and at least one frame.')
+        return num_frames, fps
     nearest_whole = round(fps)
     if nearest_whole > 0 and abs(fps - nearest_whole) < _FPS_SNAP_TOLERANCE:
         return num_frames, float(nearest_whole)
@@ -439,6 +465,8 @@ def _channels_to_rotations(
         by_order.setdefault(spec.rotation_order, []).append(spec)
 
     for order, specs in by_order.items():
+        if not order:
+            continue
         columns = np.array([s.rotation_columns for s in specs])   # (n, 3)
         indices = np.array([s.joint_index      for s in specs])   # (n,)
 
@@ -447,7 +475,7 @@ def _channels_to_rotations(
 
         # Uppercase sequence = intrinsic rotations, matching BVH semantics.
         matrices = Rotation.from_euler(
-            order, angles.reshape(-1, 3), degrees=True
+            order, angles.reshape(-1, len(order)), degrees=True
         ).as_matrix().reshape(T, len(specs), 3, 3)
 
         rotations[:, indices] = matrices.astype(np.float32)
@@ -476,6 +504,10 @@ def _channels_to_translations(
     if animated:
         columns = np.array([s.position_columns for s in animated])   # (n, 3)
         indices = np.array([s.joint_index      for s in animated])   # (n,)
-        translations[:, indices] = frames[:, columns]
+        if np.any(columns < 0):
+            joints, axes = np.nonzero(columns >= 0)
+            translations[:, indices[joints], axes] = frames[:, columns[joints, axes]]
+        else:
+            translations[:, indices] = frames[:, columns]
 
     return translations

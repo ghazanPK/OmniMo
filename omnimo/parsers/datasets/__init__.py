@@ -12,6 +12,9 @@ can dispatch on a name without importing each module by hand.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from omnimo.parsers.base import BaseParser
+
 from omnimo.parsers.datasets.amass import AmassParser
 from omnimo.parsers.datasets.audio2photoreal import Audio2PhotorealParser
 from omnimo.parsers.datasets.bandai import BandaiParser
@@ -32,7 +35,7 @@ from omnimo.parsers.datasets.trinity import TrinityParser
 from omnimo.parsers.datasets.twh import TWHParser
 from omnimo.parsers.datasets.zeggs import ZeggsParser
 
-PARSERS = {
+PARSERS: dict[str, Callable[..., BaseParser]] = {
     cls.DATASET_NAME: cls
     for cls in (
         AmassParser, Audio2PhotorealParser, BandaiParser, BEATParser,

@@ -1,0 +1,161 @@
+name: beat2
+version: 2.2.0-english
+roots:
+  raw: ${DATASETS}/Beat2/beat_english_v2.0.0
+  beat_v1: ${DATASETS}/beat_english_v0.2.1
+output: ${DATASETS}/processed/beat2-2.2.1-english
+published_output: true
+smplx_model: ${DATASETS}/smplx/SMPLX_NEUTRAL_2020.npz
+filename: (?P<speaker_id>\d+)_(?P<speaker>[a-z]+)_(?P<rec_type>[0-9])_(?P<start>\d+)_(?P<end>\d+)
+discover: smplxflame_30/*.npz
+parser: beat2
+target_fps: 30
+resample: false
+motion_format:
+  rotations: sixd
+  root: world
+  dtype: float32
+match_conventions: beat
+integrity:
+  reference_clock: audio
+  audio_padding_s: 1.0
+  max_drift:
+    absolute: 0.1
+    relative: 0.01
+    combine: max
+  pose_width: 165
+  exclude: []
+intervals:
+  rounding: round
+  min_length: 1
+  clamp: true
+expected:
+  speakers: 25
+  takes: 1620
+  source_joints: 55
+  audio_sample_rate: 16000
+  mocap_frame_rate: 30
+emotions:
+  00_netural:
+    id: 0
+    name: neutral
+  01_happiness:
+    id: 1
+    name: happiness
+  02_anger:
+    id: 2
+    name: anger
+  03_sadness:
+    id: 3
+    name: sadness
+  04_contempt:
+    id: 4
+    name: contempt
+  05_surprise:
+    id: 5
+    name: surprise
+  06_fear:
+    id: 6
+    name: fear
+  07_disgust:
+    id: 7
+    name: disgust
+semantic_types:
+  00_nogesture:
+    id: 0
+    kind: gesture
+    category: none
+    intensity: null
+  01_beat_align:
+    id: 1
+    kind: gesture
+    category: beat
+    intensity: null
+  02_deictic_l:
+    id: 2
+    kind: gesture
+    category: deictic
+    intensity: low
+  03_deictic_m:
+    id: 3
+    kind: gesture
+    category: deictic
+    intensity: medium
+  04_deictic_h:
+    id: 4
+    kind: gesture
+    category: deictic
+    intensity: high
+  05_iconic_l:
+    id: 5
+    kind: gesture
+    category: iconic
+    intensity: low
+  06_iconic_m:
+    id: 6
+    kind: gesture
+    category: iconic
+    intensity: medium
+  07_iconic_h:
+    id: 7
+    kind: gesture
+    category: iconic
+    intensity: high
+  08_metaphoric_l:
+    id: 8
+    kind: gesture
+    category: metaphoric
+    intensity: low
+  09_metaphoric_m:
+    id: 9
+    kind: gesture
+    category: metaphoric
+    intensity: medium
+  10_metaphoric_h:
+    id: 10
+    kind: gesture
+    category: metaphoric
+    intensity: high
+  habit:
+    id: 11
+    kind: annotation
+    category: habit
+    intensity: null
+  need_cut:
+    id: 12
+    kind: mask
+    category: exclusion
+    intensity: null
+modalities:
+  audio:
+    path: '{raw}/wave16k/{stem}.wav'
+    reader: wav
+    rate: 16000
+  transcript:
+    path: '{raw}/textgrid/{stem}.TextGrid'
+    reader: textgrid
+    tiers:
+    - words
+    - phones
+    required: false
+  semantic:
+    path: '{raw}/sem/{stem}.txt'
+    reader: tsv
+    scope: interval
+    columns:
+    - type
+    - start
+    - end
+    - duration
+    - score
+    - word
+    required: false
+  emotion:
+    path: '{beat_v1}/{speaker_id}/{stem}.csv'
+    reader: csv
+    scope: take
+    source: beat_v1
+  split:
+    path: '{raw}/train_test_split.csv'
+    reader: csv
+    scope: corpus

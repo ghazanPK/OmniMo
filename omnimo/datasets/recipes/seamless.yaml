@@ -1,0 +1,64 @@
+name: seamless
+version: 0.1.0-devtest
+roots:
+  raw: ${DATASETS}/SeamlessInteraction
+output: ${DATASETS}/processed/seamless
+smplx_model: ${DATASETS}/smplx/SMPLX_NEUTRAL_2020.npz
+splits:
+- dev
+- test
+labels:
+- improvised
+- naturalistic
+vendors:
+- V00
+- V01
+- V02
+- V03
+file_id_pattern: ^V0[0-3]_S\d{4}_I\d{8}_P\d{4}A?$
+group_by: participant
+parser: seamless
+target_fps: 30
+resample: false
+stand_on_floor: true
+integrity:
+  step_threshold_deg: 90
+  cut_pad_seconds: 0.16667
+  cut_merge_seconds: 0.5
+  max_cut_fraction: 0.5
+  rigid_threshold_deg: 0.1
+  max_video_frame_gap: 0.02
+intervals:
+  rounding: round
+  min_length: 1
+  clamp: true
+modalities:
+  smplh: '{label}/{split}/smplh'
+  video_480p: '{label}/{split}/video_480p/{file_id}.mp4'
+  keypoints: '{label}/{split}/boxes_and_keypoints/keypoints_i16/{file_id}.npz'
+  transcript: '{label}/{split}/metadata/transcript/{file_id}.jsonl'
+  vad: '{label}/{split}/metadata/vad/{file_id}.jsonl'
+tables:
+  filelist: filelist.csv
+  interactions: interactions.csv
+  participants: participants.csv
+  relationships: relationships.csv
+  ingest_manifest: _ingest/manifest.tsv
+describes:
+  motion_source: 'video regression: HMR 2.0 body and HaMeR hands, per frame, one camera
+    per participant'
+  legs: "zeroed: straight under a level pelvis, because HMR 2.0 legs are unusable\
+    \ (plan \xA73.3)"
+  hips: 'heading only: the pelvis tilt is carried by the first spine joint instead'
+  root: 'synthetic: pelvis at the origin, rest pose on the floor; the shipped translation
+    is camera depth'
+  world_frame: per take, camera axes turned to y-up and levelled by the mean trunk
+    direction, pelvis to neck, onto the rest pose; camera_roll_deg near 90 marks a
+    sideways video
+  smoothing: none
+  dyads: each participant is in their own camera frame and no extrinsics ship, so
+    partners cannot be placed relative to each other
+expected:
+  people_in_scope: 284
+  participants: 283
+  recordings: 4290

@@ -1,0 +1,47 @@
+name:    seg
+version: "1.1.0"
+roots:
+  raw: ${DATASETS}/SeG_dataset
+output: ${DATASETS}/processed/seg-1.1.1
+published_output: true
+discover: 'bvh/*.bvh'
+parser:     seg
+target_fps: 30
+resample:   true
+motion_format:
+  rotations: sixd
+  root:      world
+  dtype:     float32
+group_by: label
+label_key:
+  strip_citation: true
+  replace:
+    - ['-', '_']
+    - ['/', '_']
+  remove:  ["'", ',']
+  whitespace_to: '_'
+  collapse_repeats: true
+  uppercase: true
+take_suffix: '-(?P<take>\d+)$'
+integrity:
+  reference_clock:     none
+  expected_source_fps: 60
+  expected_joints:     51
+  exclude: []
+intervals:
+  rounding:   round
+  min_length: 1
+  clamp:      true
+modalities:
+  examples:
+    path:     '{raw}/expanded/SeG_examples_expanded.xlsx'
+    reader:   xlsx
+    key:      Label
+    columns:  [Original_Example]
+    prefix:   Example_
+    required: true
+  audio:
+    present: false
+expected:
+  labels: 208
+  takes:  544

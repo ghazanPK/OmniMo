@@ -1,0 +1,153 @@
+name: embody3d
+version: 1.2.0
+roots:
+  raw: ${DATASETS}/Embody3D
+  transcripts: ${DATASETS}/transcripts
+output: ${DATASETS}/processed/embody3d-1.2.1
+published_output: true
+smplx_model: ${DATASETS}/smplx/SMPLX_NEUTRAL_2020.npz
+participant_id_pattern: ^[A-Z]{3}\d{3}$
+tag: pilot
+projects:
+- MotionPrior
+- MotionPrior2
+- MotionPrior3
+- MotionPrior4
+source_range_inclusive: true
+sections:
+  acting:
+    has_text: true
+    has_holistic: true
+    has_audio: true
+  daylife:
+    has_text: true
+    has_holistic: true
+    has_audio: true
+  charades:
+    has_text: false
+    has_holistic: false
+    has_audio: false
+  contact_charades:
+    has_text: false
+    has_holistic: false
+    has_audio: false
+  contact_touch:
+    has_text: false
+    has_holistic: false
+    has_audio: false
+  emotions:
+    has_text: false
+    has_holistic: false
+    has_audio: true
+  hand_contact:
+    has_text: false
+    has_holistic: false
+    has_audio: false
+  hand_duo:
+    has_text: false
+    has_holistic: false
+    has_audio: false
+  hand_single:
+    has_text: false
+    has_holistic: false
+    has_audio: false
+  location:
+    has_text: false
+    has_holistic: false
+    has_audio: true
+  locomotion:
+    has_text: false
+    has_holistic: false
+    has_audio: false
+  ra_simon_says:
+    has_text: false
+    has_holistic: false
+    has_audio: false
+  aiagent:
+    has_text: false
+    has_holistic: false
+    has_audio: true
+  polyadic:
+    has_text: false
+    has_holistic: false
+    has_audio: true
+  pt_simon_says:
+    has_text: false
+    has_holistic: false
+    has_audio: false
+  icebreakers:
+    has_text: false
+    has_holistic: false
+    has_audio: true
+group_by: participant
+parser: embody3d
+target_fps: 30
+resample: false
+integrity:
+  pose_width: 165
+  degenerate_pose_is_exact_zero: true
+annotation_fields:
+  always:
+  - describe_person_posture_multiple_select
+  - describe_person_posture_free_form
+  - describe_person_movement
+  - describe_person_action
+  - describe_person_mood_multiple_select
+  - describe_person_mood_free_form
+  - is_active_or_passive_person
+  - is_person_touching_objects
+  - is_person_touching_people
+  - describe_person_rhythm_of_motion
+  - describe_person_rhythm_of_motion_explained
+  - job_id
+  conditional:
+  - describe_touched_object
+  - describe_touched_person
+  holistic:
+  - scene_explained
+  - scene_mood
+  - scene_mood_explained
+  - scene_atmosphere
+  - scene_atmosphere_explained
+  - describe_relationship_between_people
+modalities:
+  audio:
+    path: '{raw}/{section}/{capture}/{pid}/audio_separated/{capture}.wav'
+    reader: wav
+    rate: 48000
+    required: false
+  audio_mixed:
+    path: '{raw}/{section}/{capture}/audio_raw/{short_name}.wav'
+    reader: wav
+    rate: 48000
+    required: false
+  video:
+    path: '{raw}/{section}/{capture}/videos/{short_name}.mp4'
+    required: false
+  text:
+    path: '{raw}/{section}/{capture}/{pid}/text_annotations/{capture}.json'
+    required: false
+  text_holistic:
+    path: '{raw}/{section}/{capture}/text_annotations_holistic/{short_name}.json'
+    required: false
+  transcript:
+    path: '{transcripts}/embody3d/{pid}/{capture}.json'
+    reader: whisper_json
+    source: asr
+    model: deepdml/faster-whisper-large-v3-turbo-ct2
+    batch_size: 16
+    words: true
+    required: false
+    clock: audio
+    offset_s: 0.0
+    max_duration_gap_s: 1.0
+intervals:
+  rounding: round
+  min_length: 1
+  clamp: true
+expected:
+  participants: 439
+  captures: 9151
+  person_takes: 26767
+  sections: 16
+  source_joints: 55

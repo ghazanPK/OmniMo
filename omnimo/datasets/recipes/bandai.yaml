@@ -1,0 +1,91 @@
+name:    bandai
+version: "1.2.0"
+roots:
+  raw: ${DATASETS}/Bandai/dataset
+output: ${DATASETS}/processed/bandai-1.2.0
+published_output: true
+discover: '*/data/*.bvh'
+filename: '(?P<release>dataset-[12])_(?P<content>[^_]+)_(?P<style>[^_]+)_(?P<take>\d+)'
+parser:     bandai
+target_fps: 30
+resample:   false
+motion_format:
+  rotations: sixd
+  root:      world
+  dtype:     float32
+group_by: style
+releases:
+  '1':
+    root: Bandai-Namco-Research-Motiondataset-1
+    contents:
+      walk:        {id: 0}
+      run:         {id: 1}
+      dash:        {id: 2}
+      walk-back:   {id: 3}
+      walk-left:   {id: 4}
+      walk-right:  {id: 5}
+      bow:         {id: 6}
+      bye:         {id: 7}
+      guide:       {id: 8}
+      byebye:      {id: 9}
+      respond:     {id: 10}
+      call:        {id: 11}
+      punch:       {id: 12}
+      kick:        {id: 13}
+      slash:       {id: 14}
+      dance-long:  {id: 15}
+      dance-short: {id: 16}
+    styles:
+      normal:        {id: 0}
+      happy:         {id: 1}
+      sad:           {id: 2}
+      angry:         {id: 3}
+      proud:         {id: 4}
+      not-confident: {id: 5}
+      masculinity:   {id: 6}
+      feminine:      {id: 7}
+      childish:      {id: 8}
+      old:           {id: 9}
+      tired:         {id: 10}
+      active:        {id: 11}
+      musical:       {id: 12}
+      giant:         {id: 13}
+      chimpira:      {id: 14}
+    expected: {contents: 17, styles: 15, takes: 175}
+  '2':
+    root: Bandai-Namco-Research-Motiondataset-2
+    contents:
+      walk:                 {id: 0}
+      walk-turn-left:       {id: 1}
+      walk-turn-right:      {id: 2}
+      run:                  {id: 3}
+      wave-both-hands:      {id: 4}
+      wave-left-hand:       {id: 5}
+      wave-right-hand:      {id: 6}
+      raise-up-both-hands:  {id: 7}
+      raise-up-left-hand:   {id: 8}
+      raise-up-right-hand:  {id: 9}
+    styles:
+      active:    {id: 0}
+      elderly:   {id: 1}
+      exhausted: {id: 2}
+      feminine:  {id: 3}
+      masculine: {id: 4}
+      normal:    {id: 5}
+      youthful:  {id: 6}
+    expected: {contents: 10, styles: 7, takes: 2902}
+integrity:
+  reference_clock:     none
+  expected_source_fps: 30
+  expected_joints:     22
+  exclude: []
+intervals:
+  rounding:   round
+  min_length: 1
+  clamp:      true
+modalities:
+  audio:
+    present: false
+expected:
+  style_groups: 19
+  takes:        3077

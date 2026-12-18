@@ -24,6 +24,7 @@ import json
 import zipfile
 from io import BytesIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -35,23 +36,43 @@ if TYPE_CHECKING:
     from omnimo.core.skeleton import Skeleton
 
 
-def save_omni(clip: MotionClip, path: Path) -> None:
+# Time-aligned numeric tags use separate NumPy members, never pickle.
+_TRACKS = {
+    '_source_root': 'source_root.npy',
+    '_ref_trajectory': 'ref_trajectory.npy',
+    '_native_values': 'native_values.npy',
+}
+
+
+def save_omni(clip: MotionClip, path: Path, *, overwrite: bool = False) -> None:
     """Serialize a MotionClip to a .omni file."""
-    path = path.with_suffix('.omni')
+    if path.suffix.lower() != '.omni':
+        path = path.with_suffix('.omni')
     path.parent.mkdir(parents=True, exist_ok=True)
+    if overwrite:
+        with TemporaryDirectory(dir=path.parent) as folder:
+            temporary = Path(folder) / 'clip.omni'
+            save_omni(clip, temporary)
+            temporary.replace(path)
+        return
 
     skeleton_dict = _skeleton_to_dict(clip.skeleton)
     metadata_dict = _metadata_to_dict(clip.metadata, clip.fps)
-    metadata_dict['tags'] = {
-        k: v for k, v in metadata_dict.get('tags', {}).items() if k != '_source_root'}
+    tracks = {}
+    for key, name in _TRACKS.items():
+        value = clip.source_root if key == '_source_root' else clip.metadata.tags.get(key)
+        if value is not None:
+            tracks[name] = _array_to_bytes(np.asarray(value))
+    skeleton_json = json.dumps(skeleton_dict, indent=2)
+    metadata_json = json.dumps(metadata_dict, indent=2)
 
-    with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+    with zipfile.ZipFile(path, 'x', compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr('poses.npy',     _array_to_bytes(clip.poses))
         zf.writestr('positions.npy', _array_to_bytes(clip.positions))
-        if clip.source_root is not None:
-            zf.writestr('source_root.npy', _array_to_bytes(clip.source_root))
-        zf.writestr('skeleton.json', json.dumps(skeleton_dict, indent=2))
-        zf.writestr('metadata.json', json.dumps(metadata_dict, indent=2))
+        for name, data in tracks.items():
+            zf.writestr(name, data)
+        zf.writestr('skeleton.json', skeleton_json)
+        zf.writestr('metadata.json', metadata_json)
 
 
 def load_omni(path: Path) -> MotionClip:
@@ -63,14 +84,13 @@ def load_omni(path: Path) -> MotionClip:
         positions = np.load(BytesIO(zf.read('positions.npy')))
         skel_dict = json.loads(zf.read('skeleton.json'))
         meta_dict = json.loads(zf.read('metadata.json'))
-        source_root = (np.load(BytesIO(zf.read('source_root.npy')))
-                       if 'source_root.npy' in zf.namelist() else None)
+        tracks = {key: np.load(BytesIO(zf.read(name)), allow_pickle=False)
+                  for key, name in _TRACKS.items() if name in zf.namelist()}
 
     skeleton = _dict_to_skeleton(skel_dict)
     fps      = meta_dict.pop('fps')
     metadata = _dict_to_metadata(meta_dict, path)
-    if source_root is not None:
-        metadata.tags['_source_root'] = source_root
+    metadata.tags.update(tracks)
 
     return MotionClip(
         skeleton=skeleton,
@@ -87,7 +107,7 @@ def load_omni(path: Path) -> MotionClip:
 
 def _array_to_bytes(arr: np.ndarray) -> bytes:
     buf = BytesIO()
-    np.save(buf, arr)
+    np.save(buf, arr, allow_pickle=False)
     return buf.getvalue()
 
 

@@ -4,9 +4,8 @@ omnimo/core/_bvh_io.py
 BVH writing — turning a MotionClip back into a file other tools can open.
 
 This is the export counterpart to `_omni_io`, not to `parsers/_bvh.py`.
-Reading BVH is a *parsing* concern: it decodes whatever conventions a dataset
-happened to use. Writing is a *clip* concern, and there is exactly one set of
-conventions to write, chosen here.
+Reading BVH decodes the file conventions. Native clips can retain these
+conventions on export. The defaults described below apply to SJS clips.
 
 Why this exists
 ---------------
@@ -88,6 +87,8 @@ def write_bvh(
     mirror_to_bvh_basis: bool = True,
     translation_channels: Literal['root', 'all'] = 'root',
     precision:           int = 6,
+    *,
+    native:              bool | None = None,
 ) -> Path:
     """Write a MotionClip as a BVH file.
 
@@ -111,6 +112,9 @@ def write_bvh(
         exact for SJS clips. 'all' writes them on every joint, recovering
         per-frame translation for rigs that animate it.
     precision : decimal places for the MOTION block.
+    native : preserve the input layout on clips read by omnimo.load.
+        Inferred from metadata unless explicitly disabled. Native mode
+        leaves the basis unchanged and supports explicit unit scaling.
 
     Returns
     -------
@@ -135,27 +139,42 @@ def write_bvh(
         )
 
     skeleton = clip.skeleton
+    layout = clip.metadata.tags.get('native_bvh') if native is not False else None
+    if native and layout is None:
+        raise ValueError('Native BVH export requires channel metadata from omnimo.load.')
+    if not len(clip) or not np.isfinite(clip.fps) or clip.fps <= 0:
+        raise ValueError('BVH requires at least one frame and a positive finite FPS.')
+    if not np.isfinite(unit_scale) or unit_scale <= 0:
+        raise ValueError('Choose a positive finite unit_scale.')
+    if clip.metadata.coordinate_space != 'world':
+        raise ValueError('Invert coordinate changes to world positions before BVH export.')
     mirror = (
         np.diag(np.asarray(_BVH_BASIS_MIRROR, dtype=np.float64))
-        if mirror_to_bvh_basis
+        if mirror_to_bvh_basis and layout is None
         else np.eye(3)
     )
 
     offsets      = _rest_offsets(skeleton, mirror, unit_scale)
-    translations = _local_translations(clip, mirror, unit_scale, translation_channels)
-    angles       = _euler_angles(clip, mirror, order)
-
-    animated = (
-        {skeleton.root.index}
-        if translation_channels == 'root'
-        else {j.index for j in skeleton.joint_list}
-    )
-
-    text = _hierarchy_block(skeleton, offsets, order, animated)
-    text += _motion_block(clip, translations, angles, animated, skeleton, precision)
+    if layout is None:
+        translations = _local_translations(clip, mirror, unit_scale, translation_channels)
+        angles = _euler_angles(clip, mirror, order)
+        animated = (
+            {skeleton.root.index}
+            if translation_channels == 'root'
+            else {j.index for j in skeleton.joint_list}
+        )
+        text = _hierarchy_block(skeleton, offsets, order, animated)
+        text += _motion_block(clip, translations, angles, animated, skeleton, precision)
+    else:
+        if order != _DEFAULT_ROTATION_ORDER or translation_channels != 'root':
+            raise ValueError('Set native=False to reformat channel declarations.')
+        matrix = _native_matrix(clip, layout, unit_scale)
+        text = _hierarchy_block(skeleton, offsets, order, set(), layout)
+        text += _format_motion(clip, matrix, precision)
 
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding='utf-8', newline='\n')
+    with path.open('x', encoding='utf-8', newline='\n') as stream:
+        stream.write(text)
     return path
 
 
@@ -276,6 +295,7 @@ def _hierarchy_block(
     offsets:  np.ndarray,
     order:    str,
     animated: set[int],
+    layout:   dict | None = None,
 ) -> str:
     """Render the HIERARCHY section by walking the tree depth-first.
 
@@ -288,18 +308,23 @@ def _hierarchy_block(
     def emit(joint: Joint, depth: int) -> None:
         pad  = _INDENT * depth
         head = 'ROOT' if joint.parent is None else 'JOINT'
-        lines.append(f'{pad}{head} {joint.name}')
+        end_site = layout is not None and joint.name in layout['end_sites']
+        lines.append(f'{pad}End Site' if end_site else f'{pad}{head} {joint.name}')
         lines.append(f'{pad}{{')
 
         inner = _INDENT * (depth + 1)
         x, y, z = offsets[joint.index]
-        lines.append(f'{inner}OFFSET {x:.6f} {y:.6f} {z:.6f}')
-        lines.append(f'{inner}{_channel_names(order, joint.index in animated)}')
+        lines.append(f'{inner}OFFSET {x:.9g} {y:.9g} {z:.9g}')
+        if layout is None:
+            lines.append(f'{inner}{_channel_names(order, joint.index in animated)}')
+        elif not end_site:
+            names = layout['channels'][joint.name]
+            lines.append(f'{inner}CHANNELS {len(names)} ' + ' '.join(names))
 
         if joint.children:
             for child in joint.children:
                 emit(child, depth + 1)
-        else:
+        elif layout is None:
             ex, ey, ez = _end_site_offset(joint, offsets)
             lines.append(f'{inner}End Site')
             lines.append(f'{inner}{{')
@@ -340,17 +365,101 @@ def _motion_block(
         blocks.append(angles[:, index])
 
     matrix = np.concatenate(blocks, axis=1)            # (T, total_channels)
+    return _format_motion(clip, matrix, precision)
+
+
+def _format_motion(clip: MotionClip, matrix: np.ndarray, precision: int) -> str:
+    if not np.isfinite(matrix).all():
+        raise ValueError('BVH motion must contain only finite values.')
 
     header = (
         'MOTION\n'
         f'Frames: {clip.num_frames}\n'
-        f'Frame Time: {1.0 / clip.fps:.10f}\n'
+        f'Frame Time: {1.0 / clip.fps:.17g}\n'
     )
 
     # Apply a single format string per row to limit Python call overhead.
     row_format = ' '.join([f'%.{precision}f'] * matrix.shape[1])
     rows = '\n'.join(map(row_format.__mod__, map(tuple, matrix)))
     return header + rows + '\n'
+
+
+def _native_matrix(clip: MotionClip, layout: dict, unit_scale: float) -> np.ndarray:
+    """Restore the source column order, including interleaved position axes."""
+    channels = layout['channels']
+    ends = set(layout['end_sites'])
+    if set(channels) | ends != set(clip.skeleton.joints) or ends.intersection(channels):
+        raise ValueError('Native hierarchy changed. Export the complete original rig.')
+    original = clip.metadata.tags.get('_native_values')
+    width = sum(len(names) for names in channels.values())
+    if original is not None and original.shape != (len(clip), width):
+        raise ValueError('Native channel timing changed. Use the original clip or resample it.')
+    legal = {axis + kind for axis in 'XYZ' for kind in ('rotation', 'position')}
+    translations = _local_translations(clip, np.eye(3), 1.0, 'all')
+    columns: list[np.ndarray] = []
+    for index in _depth_first_indices(clip.skeleton):
+        joint = clip.skeleton.joint_list[index]
+        if joint.name in ends:
+            if joint.children or joint.parent is None:
+                raise ValueError('End Sites must be terminal joints.')
+            continue
+        names = channels[joint.name]
+        if not legal.issuperset(names) or len(set(names)) != len(names):
+            raise ValueError('Invalid native BVH channel declarations.')
+        rotation = [i for i, name in enumerate(names) if name.endswith('rotation')]
+        order = ''.join(names[i][0] for i in rotation)
+        angles = _native_angles(
+            clip.poses[:, index], order,
+            original[:, [len(columns) + i for i in rotation]] if original is not None else None,
+        )
+        for i, name in enumerate(names):
+            if i in rotation:
+                columns.append(angles[:, rotation.index(i)])
+            else:
+                values = translations[:, index, 'XYZ'.index(name[0])]
+                if original is not None and joint.parent is not None:
+                    # Undo FK roundoff for unchanged local translations.
+                    previous = original[:, len(columns)]
+                    values = np.where(np.isclose(values, previous, atol=1e-6, rtol=1e-6),
+                                      previous, values)
+                columns.append(values * unit_scale)
+    return np.column_stack(columns)
+
+
+def _native_angles(poses: np.ndarray, order: str, original: np.ndarray | None) -> np.ndarray:
+    """Keep unedited winding, including multi-turn rotations and singular poses."""
+    if not order:
+        if not np.allclose(poses, np.eye(3), atol=1e-6):
+            raise ValueError('This joint lacks rotation channels.')
+        return np.empty((len(poses), 0))
+    angles = np.empty((len(poses), len(order)))
+    changed = np.ones(len(poses), dtype=bool)
+    if original is not None:
+        saved = Rotation.from_euler(order, original, degrees=True).as_matrix().astype(np.float32)
+        changed = np.any(saved != poses, axis=(1, 2))
+        angles[:] = original
+    if not changed.any():
+        return angles
+    matrices = poses[changed].astype(float)
+    if len(order) == 3:
+        angles[changed] = Rotation.from_matrix(matrices).as_euler(order, degrees=True)
+    else:
+        # In A(a) B(b), the second axis is invariant under B. Project its
+        # rotated direction into the plane normal to A to recover a. Apply
+        # the symmetric argument to the inverse for b.
+        axes = np.eye(3)
+        a = axes['XYZ'.index(order[0])]
+        b = axes['XYZ'.index(order[1])] if len(order) == 2 else np.roll(a, 1)
+        cross = np.cross(a, b)
+        v = matrices @ b
+        angles[changed, 0] = np.degrees(np.arctan2(v @ cross, v @ b))
+        if len(order) == 2:
+            v = matrices.transpose(0, 2, 1) @ a
+            angles[changed, 1] = np.degrees(np.arctan2(v @ cross, v @ a))
+        result = Rotation.from_euler(order, angles[changed], degrees=True).as_matrix()
+        if not np.allclose(result, matrices, atol=1e-6):
+            raise ValueError('Edited pose exceeds the native rotation channels.')
+    return angles
 
 
 def _depth_first_indices(skeleton: Skeleton) -> list[int]:

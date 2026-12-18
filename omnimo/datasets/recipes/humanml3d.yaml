@@ -1,0 +1,41 @@
+name: humanml3d
+version: 1.0.0
+roots:
+  raw: ${DATASETS}/humanml3d
+  amass_tree: null
+output: ${DATASETS}/processed/humanml3d
+texts: texts
+splits:
+- train
+- val
+- test
+group_by: constituent_dataset
+amass_group:
+  ACCAD: ACCAD
+  BMLmovi: BMLmovi
+  BioMotionLab_NTroje: BMLrub
+  CMU: CMU
+  DFaust_67: DFaust
+  EKUT: EKUT
+  Eyes_Japan_Dataset: Eyes_Japan_Dataset
+  HumanEva: HumanEva
+  KIT: KIT
+  MPI_HDM05: HDM05
+  MPI_Limits: PosePrior
+  MPI_mosh: MoSh
+  SFU: SFU
+  SSM_synced: SSM
+  TotalCapture: TotalCapture
+  Transitions_mocap: Transitions
+not_in_amass:
+  humanact12: a separate collection outside AMASS
+  BMLhandball: outside the supported AMASS collections
+source_fps: 20.0
+target_fps: 30.0
+integrity:
+  max_overrun_frames: 2
+intervals:
+  rounding: round
+  min_length: 1
+  clamp: true
+published_output: true

@@ -971,7 +971,7 @@ class BaseParser(ABC):
     def _cache_save(self, clip: MotionClip, source: Path, context: dict | None = None) -> None:
         clip.metadata.tags['parser_cache'] = (
             context if context is not None else self._cache_context(source))
-        clip.save(self._cache_path(source))
+        clip.save(self._cache_path(source), overwrite=True)
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,54 @@
+name: amass
+version: 1.2.0
+roots:
+  raw: ${DATASETS}/AMASS/extracted
+output: ${DATASETS}/processed/amass-1.2.1
+published_output: true
+smplx_model: ${DATASETS}/smplx/SMPLX_NEUTRAL_2020.npz
+discover_pattern: '*_stageii.npz'
+group_by: constituent_dataset
+groups:
+- ACCAD
+- BMLmovi
+- BMLrub
+- CMU
+- CNRS
+- DFaust
+- EKUT
+- Eyes_Japan_Dataset
+- GRAB
+- HDM05
+- HumanEva
+- KIT
+- LARa
+- MoSh
+- MOYO
+- PosePrior
+- SFU
+- SOMA
+- SSM
+- TCDHands
+- TotalCapture
+- Transitions
+- WEIZMANN
+moyo_split_dirs:
+- train
+- val
+- test
+- extra
+non_group_entries:
+- LICENSE.txt
+parser: amass
+target_fps: 30
+resample: true
+integrity:
+  pose_width: 165
+  min_source_fps: 20.0
+  max_source_fps: 300.0
+modalities:
+  audio:
+    present: false
+expected:
+  constituent_datasets: 23
+  takes: 17808
+  source_joints: 55

@@ -1,0 +1,41 @@
+name: finemotion
+version: 1.0.0
+roots:
+  raw: ${DATASETS}/finemotion
+  amass_tree: null
+output: ${DATASETS}/processed/finemotion
+sources:
+  auto:
+    snippets: BPMSD_auto.json
+    paragraphs: BPMP_auto.json
+  human:
+    snippets: BPMSD_human/BPMSD_human.json
+    paragraphs: BPMP_human/BPMP_human.json
+group_by: constituent_dataset
+amass_group:
+  ACCAD: ACCAD
+  BMLmovi: BMLmovi
+  BioMotionLab_NTroje: BMLrub
+  CMU: CMU
+  DFaust_67: DFaust
+  EKUT: EKUT
+  Eyes_Japan_Dataset: Eyes_Japan_Dataset
+  HumanEva: HumanEva
+  KIT: KIT
+  MPI_HDM05: HDM05
+  MPI_Limits: PosePrior
+  MPI_mosh: MoSh
+  SFU: SFU
+  SSM_synced: SSM
+  TotalCapture: TotalCapture
+  Transitions_mocap: Transitions
+not_in_amass:
+  humanact12: a separate collection outside AMASS
+  BMLhandball: outside the supported AMASS collections
+snippet_seconds: 0.5
+source_fps: 20.0
+target_fps: 30.0
+integrity:
+  check_snippet_count: true
+  max_overrun_frames: 2
+published_output: true

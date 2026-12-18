@@ -1,0 +1,47 @@
+name: audio2photoreal
+version: 1.2.0
+roots:
+  raw: ${DATASETS}/Audio2Photoreal/dataset
+  rigs: ${DATASETS}/Audio2Photoreal/momentum_rigs
+  transcripts: ${DATASETS}/transcripts
+output: ${DATASETS}/processed/audio2photoreal-1.2.0
+published_output: true
+discover: '*/*_body_pose.npy'
+parser: audio2photoreal
+target_fps: 30
+resample: false
+group_by: person
+persons: {}
+stand_on_floor: false
+integrity:
+  pose_width: 104
+  audio_samples_per_frame: 1600
+  audio_channels: 2
+modalities:
+  audio:
+    path: '{raw}/{person}/{scene}_audio.wav'
+    channel_0: this person
+    channel_1: the conversational partner
+  face:
+    path: '{raw}/{person}/{scene}_face_expression.npy'
+    missing: '{raw}/{person}/{scene}_missing_face_frames.npy'
+    note: 256-d Codec Avatar face codes, outside SJS; the frames listed in missing_face_frames.npy
+      have no face
+  transcript:
+    path: '{transcripts}/audio2photoreal/{person}/{scene}.json'
+    reader: whisper_json
+    source: asr
+    model: large-v3
+    words: true
+    channel: 0
+    required: false
+    clock: audio
+    offset_s: 0.0
+    max_duration_gap_s: 1.0
+intervals:
+  rounding: round
+  min_length: 1
+  clamp: true
+expected:
+  persons: 4
+  takes: 84

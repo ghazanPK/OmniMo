@@ -1,0 +1,34 @@
+name: cmu
+version: 1.5.0
+source_coverage:
+  complete: false
+  note: Only takes with supplied clock evidence are eligible.
+roots:
+  raw: ${DATASETS}/CMU-Mocap/all_asfamc/subjects
+output: ${DATASETS}/processed/cmu-1.5.0
+published_output: true
+discover: '*/*.amc'
+filename: (?P<subject>\d+)_(?P<take>\d+)
+parser: cmu
+target_fps: 30
+resample: true
+motion_format:
+  rotations: sixd
+  root: world
+  dtype: float32
+group_by: subject
+integrity:
+  reference_clock: original_c3d_header
+  source_clock: original_c3d_exact_amc_frame_count_or_audited_byte_identical_alias
+  expected_bones: 30
+  exclude: []
+intervals:
+  rounding: round
+  min_length: 1
+  clamp: true
+modalities:
+  audio:
+    present: false
+expected:
+  subjects: 112
+  takes: 2514

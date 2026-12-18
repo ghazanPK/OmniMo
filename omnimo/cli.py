@@ -7,8 +7,17 @@ from pathlib import Path
 from . import __version__
 
 
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError(f"{message}. Run {self.prog} --help for usage.")
+
+
 def parser():
-    root = argparse.ArgumentParser(prog="omnimo", description="Inspect motion locally. Try omnimo demo.")
+    root = Parser(prog="omnimo", description="Inspect motion locally. Try omnimo demo.",
+                  epilog='Use --json for a single result or --debug for tracebacks. '
+                         'Example: omnimo inspect "my walk.bvh"')
+    root.add_argument("--json", action="store_true", help="Emit a compact JSON result")
+    root.add_argument("--debug", action="store_true", help="Show exception tracebacks")
     root.add_argument("--version", action="version", version=__version__)
     commands = root.add_subparsers(dest="command", required=True)
     for name in ("demo", "preview", "inspect", "export"):
@@ -26,14 +35,16 @@ def parser():
             p.add_argument("id", help="Tree directory" if name=="inspect" else "Catalog ID")
         if name in ("validate","build"):
             p.add_argument("--raw", type=Path, required=True)
-            for arg in ("model","beat-v1","amass-tree","transcripts","rate-table","index","crosswalk","capture-aliases","amass","rigs","assets"):
+            for arg in ("model","model-digest","beat-v1","amass-tree","transcripts","rate-table","index","crosswalk","capture-aliases","amass","rigs","assets"):
                 p.add_argument("--"+arg, type=Path)
         if name == "build":
             p.add_argument("--out", type=Path, required=True)
             p.add_argument("--progress",action="store_true")
             p.add_argument("--resume",action="store_true")
-            p.add_argument("--groups",nargs="+")
-            p.add_argument("--styles", nargs="+")
+            subset = p.add_mutually_exclusive_group()
+            subset.add_argument("--groups",nargs="+")
+            subset.add_argument("--speakers",nargs="+",help="BEAT or BEAT2 speaker IDs")
+            subset.add_argument("--styles", nargs="+")
             p.add_argument("--workers", type=int, default=1)
         if name == "fetch":
             p.add_argument("--dest", type=Path, required=True)
@@ -48,8 +59,20 @@ def run(a):
         if a.action == "list":
             return {"datasets":sorted(CATALOG)}
         if a.action == "inspect":
-            ds = om.load_dataset(Path(a.id))
-            return {k:ds.summary.get(k) for k in ("dataset","version","partial","totals","target_fps","config_sha256")} | {"failed_groups":len(ds.summary.get("failed_groups",{})), "windows64":len(ds.windows(window=64,stride=8))}
+            path = Path(a.id)
+            if not (path / "dataset.json").is_file():
+                raise ValueError("Point inspect at a tree containing dataset.json.")
+            summary = json.loads((path / "dataset.json").read_text(encoding="utf-8"))
+            if summary.get("dataset") in ("babel", "finemotion", "humanml3d"):
+                return {k:summary.get(k) for k in ("dataset","version","partial","totals","config_sha256")}
+            ds = om.load_dataset(path)
+            from collections import Counter
+            splits = Counter(t.split if t.split in {"train", "test", "val", "dev", "validation"}
+                             else "other" if t.split else "unassigned" for t in ds)
+            signals = {"splits": dict(splits), "cut_intervals": sum(len(t.need_cut) for t in ds),
+                       "takes_with_words": sum(bool(t.words) for t in ds),
+                       "takes_with_audio": sum(bool((t.entry.get("modalities") or {}).get("audio")) for t in ds)}
+            return signals | {k:ds.summary.get(k) for k in ("dataset","version","partial","totals","target_fps","config_sha256","coverage","schema_version")} | {"failed_groups":len(ds.summary.get("failed_groups",{})), "windows64":len(ds.windows(window=64,stride=8))}
         if a.id not in CATALOG:
             raise ValueError("Unknown dataset. Run omnimo datasets list.")
         if a.action == "info":
@@ -59,11 +82,15 @@ def run(a):
             if a.dry_run:
                 return plan
             raise ValueError("Acquisition disabled. See omnimo datasets info "+a.id+" for manual access.")
-        kwargs = {k:v for k,v in vars(a).items() if k in ("model","beat_v1","amass_tree","transcripts","rate_table","index","crosswalk","capture_aliases","amass","rigs","assets") and v is not None}
+        kwargs = {k:v for k,v in vars(a).items() if k in ("model","model_digest","beat_v1","amass_tree","transcripts","rate_table","index","crosswalk","capture_aliases","amass","rigs","assets") and v is not None}
         if a.action == "validate":
             return validate(a.id,a.raw,**kwargs)
         from .convert import convert
-        return convert(a.id,a.raw,a.out,groups=a.groups,resume=a.resume,progress=a.progress,styles=a.styles,workers=a.workers,**kwargs)
+        if a.speakers and a.id not in ("beat","beat2"):
+            raise ValueError("Use --groups for this adapter.")
+        return convert(a.id,a.raw,a.out,groups=a.groups or a.speakers,resume=a.resume,progress=a.progress,styles=a.styles,workers=a.workers,**kwargs)
+    if a.command != "demo" and not a.path.is_file():
+        raise ValueError("Motion file missing. Check the path and quote names containing spaces.")
     clip = om.demo() if a.command=="demo" else om.load(a.path)
     if a.command=="inspect":
         return {"frames":len(clip),"fps":clip.fps,"joints":[j.name for j in clip.skeleton.joint_list],
@@ -98,13 +125,27 @@ def main():
     result = {"schema":1,"version":__version__,"ok":True}
     try:
         a = parser().parse_args([v for v in args if v not in ("--json","--debug")])
-        result.update(run(a))
+        payload = run(a)
+        if "version" in payload:
+            payload["recipe_version"] = payload.pop("version")
+        result.update(payload)
+        if not result["ok"]:
+            result["kind"] = "incomplete_input"
+        elif result.get("partial"):
+            result["kind"] = "partial"
     except KeyboardInterrupt:
         result.update(ok=False,error="Cancelled. Check the output before resuming.")
     except Exception as exc:
         if debug:
             raise
-        result.update(ok=False,error=str(exc),kind=type(exc).__name__)
+        kind = type(exc).__name__
+        if isinstance(exc, FileExistsError):
+            kind = "unsafe_destination"
+        elif isinstance(exc, ImportError):
+            kind = "missing_dependency"
+        elif str(exc).startswith("Acquisition disabled"):
+            kind = "unsupported_acquisition"
+        result.update(ok=False,error=str(exc),kind=kind)
     print(json.dumps(result, default=str, indent=None if machine else 2))
     return 0 if result["ok"] else 2
 

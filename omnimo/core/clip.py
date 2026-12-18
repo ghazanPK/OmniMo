@@ -122,18 +122,23 @@ class MotionClip:
     # ------------------------------------------------------------------
 
     def __getitem__(self, idx: int | slice) -> MotionClip:
-        """Slice along the time axis.
+        """Slice along the time axis. Use .copy() before editing a view.
 
         Example
         -------
         >>> first_two_seconds = clip[:120]   # 60fps clip → frames 0-119
         """
         if isinstance(idx, int):
+            if idx < 0:
+                idx += len(self)
+            if not 0 <= idx < len(self):
+                raise IndexError("Frame index out of range")
             idx = slice(idx, idx + 1)
-        metadata = self.metadata
-        source_root = self.source_root
-        if source_root is not None:
-            metadata = replace(metadata, tags={**metadata.tags, '_source_root': source_root[idx]})
+        tags = self.metadata.tags.copy()
+        for key in ('_source_root', '_ref_trajectory', '_native_values'):
+            if key in tags:
+                tags[key] = np.asarray(tags[key])[idx]
+        metadata = replace(self.metadata, tags=tags)
         return MotionClip(
             skeleton=self.skeleton,
             poses=self.poses[idx],
@@ -144,6 +149,11 @@ class MotionClip:
 
     def __len__(self) -> int:
         return self.num_frames
+
+    def copy(self) -> MotionClip:
+        """Return an independent clip for editing, including its rig and metadata."""
+        from copy import deepcopy
+        return deepcopy(self)
 
     # ------------------------------------------------------------------
     # Output conversions
@@ -227,9 +237,8 @@ class MotionClip:
             eulers = rotmat_to_euler(self.poses, order='ZXY')  # (T, J, 3)
             for j in joint_list:
                 rot = eulers[:, j.index, :]
-                cols[f'{j.name}_Xrotation'] = rot[:, 0]
-                cols[f'{j.name}_Yrotation'] = rot[:, 1]
-                cols[f'{j.name}_Zrotation'] = rot[:, 2]
+                for axis in 'XYZ':
+                    cols[f'{j.name}_{axis}rotation'] = rot[:, 'ZXY'.index(axis)]
 
         index = pd.to_timedelta(
             np.arange(self.num_frames) / self.fps, unit='s'
@@ -248,7 +257,7 @@ class MotionClip:
     # .omni serialization
     # ------------------------------------------------------------------
 
-    def save(self, path: str | Path) -> None:
+    def save(self, path: str | Path, *, overwrite: bool = False) -> None:
         """Serialize to a .omni file (npz data + json metadata).
 
         The .omni format stores:
@@ -257,11 +266,13 @@ class MotionClip:
         - skeleton.json   joint hierarchy, offsets, indices
         - metadata.json   provenance and processing state
 
+        Provide a fresh destination. For an existing derived file, explicitly
+        set overwrite=True to replace it once serialization has succeeded.
         The archive can retain source paths, identifiers and custom tags.
         Inspect metadata and source permissions before sharing an export.
         """
         from omnimo.core._omni_io import save_omni
-        save_omni(self, Path(path))
+        save_omni(self, Path(path), overwrite=overwrite)
 
     @classmethod
     def load(cls, path: str | Path) -> MotionClip:
@@ -279,7 +290,9 @@ class MotionClip:
         `.omni` round-trips inside OmniMo; BVH is how a clip gets *out* — to
         Blender, MotionBuilder, Maya or Unity, and so to an actual render.
 
-        Two conversions happen on the way, both handled by default:
+        A BVH loaded with `omnimo.load` keeps its channel declarations, source
+        axes, units and End Sites by default. Use native=False to explicitly
+        reformat a native file. SJS clips use these defaults:
 
         - **Handedness.** SJS follows Unity and is left-handed; BVH is
           right-handed. Written unmirrored the file is a perfect mirror image

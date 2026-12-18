@@ -1,0 +1,49 @@
+name:    lafan1
+version: "1.2.0"
+roots:
+  raw: ${DATASETS}/LAFAN1
+output: ${DATASETS}/processed/lafan1-1.2.0
+published_output: true
+discover: '*.bvh'
+filename: '(?P<theme>[A-Za-z]+)(?P<take>\d+)_subject(?P<subject>\d+)'
+parser:     lafan1
+target_fps: 30
+resample:   false
+motion_format:
+  rotations: sixd
+  root:      world
+  dtype:     float32
+group_by: subject
+subjects: [1, 2, 3, 4, 5]
+themes:
+  obstacles:        {id: 0,  expected_takes: 17}
+  walk:             {id: 1,  expected_takes: 12}
+  dance:            {id: 2,  expected_takes: 8}
+  fallAndGetUp:     {id: 3,  expected_takes: 6}
+  aiming:           {id: 4,  expected_takes: 5}
+  ground:           {id: 5,  expected_takes: 5}
+  multipleActions:  {id: 6,  expected_takes: 4}
+  run:              {id: 7,  expected_takes: 4}
+  fight:            {id: 8,  expected_takes: 3}
+  jumps:            {id: 9,  expected_takes: 3}
+  fightAndSports:   {id: 10, expected_takes: 2}
+  pushAndStumble:   {id: 11, expected_takes: 3}
+  pushAndFall:      {id: 12, expected_takes: 2}
+  sprint:           {id: 13, expected_takes: 2}
+  push:             {id: 14, expected_takes: 1}
+integrity:
+  reference_clock:     none
+  expected_source_fps: 30
+  expected_joints:     22
+  exclude: []
+intervals:
+  rounding:   round
+  min_length: 1
+  clamp:      true
+modalities:
+  audio:
+    present: false
+expected:
+  subjects: 5
+  themes:   15
+  takes:    77

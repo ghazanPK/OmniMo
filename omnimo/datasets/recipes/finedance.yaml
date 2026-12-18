@@ -1,0 +1,99 @@
+name: finedance
+version: 1.1.0
+roots:
+  raw: ${DATASETS}/FineDance/extracted/finedance
+output: ${DATASETS}/processed/finedance-1.1.0
+published_output: true
+smplx_model: ${DATASETS}/smplx/SMPLX_NEUTRAL_2020.npz
+model_binding:
+  family: SMPL-X
+  gender: neutral
+  betas: zero
+  sha256: null
+quality_hold:
+  status: HOLD
+  scope: training_and_pool
+  reason: Absolute ground is unknown. Verify grounding before training.
+discover: motion/*.npy
+parser: finedance
+target_fps: 30
+resample: false
+stand_on_floor: false
+group_by: genre
+genres:
+  Breaking: Street
+  Hiphop: Street
+  Jazz: Street
+  Locking: Street
+  Popping: Street
+  Urban: Street
+  Chinese: Mix
+  Choreography: Mix
+  Korean: Mix
+  DunHuang: Classic
+  HanTang: Classic
+  Kun: Classic
+  ShenYun: Classic
+  Dai: Folk
+  Miao: Folk
+  Wei: Folk
+label_aliases:
+  style1:
+    jiewu: Street
+  style2:
+    jazz: Jazz
+splits: {}
+integrity:
+  pose_width: 315
+  label_frames_offset: -1
+  audio_alignment:
+    absolute: 0.1
+    relative: 0.01
+modalities:
+  audio:
+    path: '{raw}/music_wav/{stem}.wav'
+    reader: wav
+  music_features:
+    path: '{raw}/music_npy/{stem}.npy'
+    note: 35-d per-frame features the publisher computed, one row longer than the
+      motion
+expected:
+  genres: 16
+  takes: 203
+  labels: 211
+observation_profile:
+  schema: 1
+  families:
+    root_translation:
+      state: unknown
+      origin: fitted
+      note: Released source-relative trajectory retains no absolute ground; no synthetic
+        floor is applied; absolute translation supervision remains masked
+    root_rotation:
+      state: observed
+      origin: fitted
+    trunk:
+      state: observed
+      origin: fitted
+    neck_head:
+      state: observed
+      origin: fitted
+    arms:
+      state: observed
+      origin: fitted
+    legs:
+      state: observed
+      origin: fitted
+    fingers_left:
+      state: unknown
+      origin: fitted
+      note: Released model fingers; independent per-finger observation unverified
+    fingers_right:
+      state: unknown
+      origin: fitted
+      note: Released model fingers; independent per-finger observation unverified
+  joints_override:
+    Spine:
+      state: absent
+      origin: none
+      note: Unmapped SJS joint

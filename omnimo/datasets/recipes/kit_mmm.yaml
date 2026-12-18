@@ -1,0 +1,34 @@
+name: kit_mmm
+version: 0.2.0
+roots:
+  raw: ${DATASETS}/KIT-Motion-Language
+  model: ${DATASETS}/models/mmm_winter/mmm.xml
+  amass: ${DATASETS}/AMASS/extracted
+output: ${DATASETS}/processed/kit_mmm-0.2.0
+published_output: true
+discover: '*_mmm.xml'
+filename: ^(?P<id>\d{5})_mmm\.xml$
+parser: kit_mmm
+group_by: source_institution_and_declared_mmm_subject
+target_fps: 30.0
+source_institutions:
+- kit
+- ekut
+- cmu
+source_rates:
+- 60.0
+- 100.0
+- 120.0
+expected:
+  subjects: 111
+  takes: 3911
+  source_frames: 4148202
+  output_frames: 1212859
+external_model_sha256: null
+crosswalk: ${DATASETS}/metadata/kit_mmm_crosswalk_v6.json
+capture_aliases: ${DATASETS}/metadata/cmu_capture_aliases_20261022.json
+crosswalk_sha256: null
+crosswalk_recipe_sha256: null
+crosswalk_measurement_recipe_sha256: null
+crosswalk_method: null
+root_policy: preserve_source_translation_without_floor_shift

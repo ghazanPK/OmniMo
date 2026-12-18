@@ -19,6 +19,7 @@ def _track(clip):
     xyz = np.asarray(clip.positions, dtype=float)
     if not np.isfinite(xyz).all():
         raise ValueError("Repair non-finite joint positions before previewing.")
+    tags = {}
     if hasattr(clip, "names") and hasattr(clip, "parents"):
         names, parents = list(clip.names), list(map(int, clip.parents))
         units, up = clip.units, clip.up
@@ -40,7 +41,20 @@ def _track(clip):
         up += " (display assumes Y)"
     low = xyz.min(axis=(0, 1))
     high = xyz.max(axis=(0, 1))
+    mapped = set(tags.get("mapped_joints", names)) - set(tags.get("unmapped_joints", []))
+    profile = tags.get("observation_profile") or {}
+    families = profile.get("families", {})
+    for name in names:
+        family = {}
+        for side in ("Left", "Right"):
+            if name.startswith(tuple(side + digit for digit in
+                                     ("Thumb", "Index", "Middle", "Ring", "Little"))):
+                family = families.get("fingers_" + side.lower(), {})
+        entry = profile.get("joints_override", {}).get(name, family)
+        if isinstance(entry, dict) and entry.get("state") == "absent":
+            mapped.discard(name)
     return dict(names=names, parents=parents, fps=fps, units=str(units),
+                missing=[i for i, name in enumerate(names) if name not in mapped],
                 points=xyz.tolist(), center=((high + low) / 2).tolist(),
                 span=float(np.linalg.norm(high - low)) or 1,
                 info=f"{len(clip)} frames · {fps:g} fps · units {units} · up {up}")
@@ -48,25 +62,47 @@ def _track(clip):
 
 def _masks(track, contacts):
     result = []
+    unavailable = []
     for name, mask in (contacts or {}).items():
+        if mask is None:
+            unavailable.append(name)
+            continue
         if name not in track["names"]:
             raise ValueError(f"Unknown contact joint {name!r}. Choose a joint in the first clip.")
         values = np.asarray(mask)
         if values.dtype.kind != "b" or values.shape != (len(track["points"]),):
             raise ValueError(f"Provide one boolean per frame for {name!r}.")
         result.append([track["names"].index(name), values.tolist()])
+    return result, unavailable
+
+
+def _intervals(annotations, length):
+    """Copy only visible labels and clip-local bounds into the preview."""
+    result = []
+    for item in (() if annotations is None else annotations):
+        if not isinstance(item, dict):
+            raise ValueError("Use annotation dictionaries with frame_start, frame_end and text.")
+        start, stop = item.get("frame_start"), item.get("frame_end")
+        label = item.get("text", item.get("label"))
+        if (not all(type(i) is int or isinstance(i, np.integer) for i in (start, stop))
+                or not 0 <= start < stop <= length or not isinstance(label, str)):
+            raise ValueError("Use text or label and clip-local frames 0 <= frame_start < frame_end <= length.")
+        result.append([int(start), int(stop), label])
     return result
 
 
-def _svg(tracks, masks, frame, plane):
+def _svg(tracks, masks, frame, plane, intervals, unavailable):
     if plane not in ("xy", "xz", "yz", "3d"):
         raise ValueError("Choose plane='xy', 'xz', 'yz' or '3d' in display coordinates.")
-    height = max(570, 110 + 22 * max(len(t["names"]) for t in tracks))
+    captions = [label for a, b, label in intervals if a <= frame < b]
+    if unavailable:
+        captions.append("Contact unavailable for " + ", ".join(unavailable))
+    height = max(570 + 22 * len(captions), 110 + 22 * max(len(t["names"]) for t in tracks))
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {800*len(tracks)} {height}" '
            'font-family="sans-serif" font-size="14" fill="#203047">',
            '<rect width="100%" height="100%" fill="#f5f8fa"/>']
     for k, t in enumerate(tracks):
-        n = min(round(frame * t["fps"] / tracks[0]["fps"]), len(t["points"]) - 1)
+        n = min(int(frame * t["fps"] / tracks[0]["fps"] + .5), len(t["points"]) - 1)
         xyz = np.asarray(t["points"][n])
         x, y, z = (xyz - xyz.mean(axis=0)).T
         a, b = {"xy": (x, y), "yz": (y, z), "xz": (x, z),
@@ -85,42 +121,53 @@ def _svg(tracks, masks, frame, plane):
                 out.append(f'<line x1="{u[p]}" y1="{v[p]}" x2="{u[i]}" y2="{v[i]}" '
                            'stroke="#90a6bd" stroke-width="5"/>')
         for i, name in enumerate(t["names"]):
-            color = "#008679" if i in active else "#334c99"
+            missing = i in t["missing"]
+            color = "#8f4c16" if missing else "#008679" if i in active else "#334c99"
+            if missing:
+                name += " · unmapped"
             out.append(f'<circle cx="{u[i]}" cy="{v[i]}" r="7" fill="{color}"/>'
                        f'<text x="{u[i]+8}" y="{v[i]-6}">{i}</text>'
                        f'<text fill="{color}" x="490" y="{98+22*i}">{i} · {escape(name)}</text>')
+        if not k:
+            for i, label in enumerate(captions):
+                out.append(f'<text x="24" y="{535+22*i}">{escape(label)}</text>')
         out.append("</g>")
     return "".join(out) + "</svg>"
 
 
-def _render(clip, compare=None, contacts=None, frame=0, plane="3d", svg=False):
+def _render(clip, compare=None, contacts=None, frame=0, plane="3d", svg=False, annotations=None):
     tracks = [_track(clip)]
     if compare is not None:
         tracks.append(_track(compare))
     if not isinstance(frame, int) or not 0 <= frame < len(clip):
         raise ValueError(f"Choose a starting frame from 0 to {len(clip)-1}.")
-    masks = _masks(tracks[0], contacts)
+    masks, unavailable = _masks(tracks[0], contacts)
+    intervals = _intervals(annotations, len(clip))
     if svg:
-        return _svg(tracks, masks, frame, plane)
+        return _svg(tracks, masks, frame, plane, intervals, unavailable)
     if plane != "3d":
         raise ValueError("Use an .svg path for a fixed 2D plane.")
-    payload = json.dumps([tracks, masks, frame], allow_nan=False, separators=(",", ":"))
+    payload = json.dumps([tracks, masks, frame, intervals, unavailable],
+                         allow_nan=False, separators=(",", ":"))
     return _PAGE.replace("__DATA__", payload.replace("<", r"\u003c"))
 
 
 def preview(clip: MotionClip, path: str | Path = "preview.html", *,
-            compare: MotionClip | None = None, contacts=None, **kwargs) -> Path:
+            compare: MotionClip | None = None, contacts=None, annotations=None, **kwargs) -> Path:
     """Write a new HTML viewer or SVG pose. Never launches a browser.
 
     frame is zero-based. SVG plane can be 3d, xy, xz or yz after up-axis
     alignment. B follows A by elapsed time, holding its last frame. Each
-    view fits independently. Contacts map A joint names to boolean vectors.
+    view fits independently. Contacts map A joint names to boolean vectors
+    or None for unavailable evidence. Pass annotations=take.words for a full
+    take, or dictionaries with text or label and clip-local frame_start
+    (inclusive) and frame_end (exclusive). Labels are embedded in the file.
     """
     target = Path(path).expanduser()
     ext = target.suffix.lower()
     if ext not in {".html", ".svg"}:
         raise ValueError("Choose a new .html or .svg preview path.")
-    content = _render(clip, compare, contacts, svg=ext == ".svg", **kwargs)
+    content = _render(clip, compare, contacts, svg=ext == ".svg", annotations=annotations, **kwargs)
     target.parent.mkdir(parents=True, exist_ok=True)
     try:
         with target.open("x", encoding="utf-8") as stream:
@@ -162,13 +209,15 @@ border-radius:16px;overflow:hidden}canvas{display:block;width:100%}
 #scene:active{cursor:grabbing}nav{padding:14px;background:#192335}
 #seek{flex:1;min-width:100px}output{font-variant-numeric:tabular-nums}
 footer{margin-top:15px}#joint{max-width:230px}#info{line-height:1.8;margin-bottom:8px}
-#signal{height:38px;background:#111b29}#status{overflow-wrap:anywhere}
+#signal{height:38px;background:#111b29}#status,#caption{overflow-wrap:anywhere}
+#caption{color:#ffcf96;text-align:center;padding:8px;background:#151e2e}
 </style>
 <header><strong><b>◈</b> OmniMo</strong><small>MOTION INSPECTOR</small>
 <small style="margin-left:auto">Drag to orbit · Scroll to zoom</small></header>
 <div id="info"></div>
 <main><canvas id="scene" aria-label="3D joint motion"></canvas>
 <canvas id="signal" aria-label="Selected joint speed and contact timeline"></canvas>
+<div id="caption" hidden></div>
 <nav><button id="play">Play</button><output id="clock"></output>
 <input type="range" id="seek" aria-label="Frame" min="0" step="1">
 <select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option>
@@ -179,16 +228,18 @@ footer{margin-top:15px}#joint{max-width:230px}#info{line-height:1.8;margin-botto
 <button id="reset">Reset camera</button><span id="status"></span></footer>
 <script>
 "use strict";
-const [tracks,masks,start]=__DATA__;
+const [tracks,masks,start,intervals,unavailable]=__DATA__;
 const $=id=>document.getElementById(id), scene=$("scene"), signal=$("signal"),
       seek=$("seek"), joint=$("joint"), play=$("play"), A=tracks[0], N=A.points.length;
 let loop;
 let yaw=.45,pitch=.2,zoom=1,drag=null,playing=false,time=start/A.fps,last=0;
 seek.max=N-1; seek.value=start;
-A.names.forEach((name,i)=>joint.add(new Option(i+" · "+name,i)));
+A.names.forEach((name,i)=>joint.add(new Option(i+" · "+name+(A.missing.includes(i)?" · unmapped":""),i)));
+$("caption").hidden=!intervals.length;
 tracks.forEach((t,k)=>{
   const row=document.createElement("small");
   row.textContent="AB"[k]+"   /   "+t.info+" · "+t.names.length+" joints";
+  if(t.missing.length)row.textContent+=" · "+t.missing.length+" unmapped (muted)";
   row.style.display="block"; $("info").append(row);
 });
 function surface(el){
@@ -216,8 +267,10 @@ function draw(){
   const f=+seek.value,j=+joint.value,[c,w,h]=surface(scene),width=w/tracks.length;
   $("clock").textContent=f+" / "+(N-1)+"  ·  "+(f/A.fps).toFixed(2)+" s";
   const active=masks.filter(([i,m])=>m[f]).map(([i])=>i);
-  $("status").textContent="Speed "+speeds[f].toFixed(2)+" "+A.units+"/s · "+
-    (masks.length?"Contact "+(active.map(i=>A.names[i]).join(", ")||"none"):"Contacts unavailable");
+  $("caption").textContent=intervals.filter(([a,b])=>a<=f&&f<b).map(x=>x[2]).join(" · ")||"—";
+  $("status").textContent=(A.missing.includes(j)?"Unmapped joint":"Speed "+speeds[f].toFixed(2)+" "+A.units+"/s")+" · "+
+    (masks.length?"Contact "+(active.map(i=>A.names[i]).join(", ")||"none"):"Contacts unavailable")+
+    (unavailable.length?" · Unavailable for "+unavailable.join(", "):"");
   tracks.forEach((t,k)=>{
     c.save();c.translate(k*width,0);c.beginPath();c.rect(0,0,width,h);c.clip();
     const n=Math.min(t.points.length-1,Math.round(f*t.fps/A.fps)),p=t.points[n],
@@ -233,7 +286,7 @@ function draw(){
       line(c,grid(i,-10),grid(i,10),"#394861",.65);
       line(c,grid(-10,i),grid(10,i),"#394861",.65);
     }
-    if(selected>=0 && $("trail").checked){
+    if(selected>=0 && !t.missing.includes(selected) && $("trail").checked){
       for(let m=Math.max(1,n-Math.round(t.fps));m<=n;m++){
         c.globalAlpha=Math.max(.06,1-(n-m)/t.fps);
         line(c,project(t.points[m-1][selected]),project(t.points[m][selected]),tint,2);
@@ -243,18 +296,19 @@ function draw(){
     const pts=p.map(project);
     pts.forEach((q,i)=>{
       const parent=t.parents[i];
-      if(parent>=0)line(c,pts[parent],q,i===selected?tint:"#b5c7de",4);
+      if(parent>=0)line(c,pts[parent],q,t.missing.includes(i)?"#586880":i===selected?tint:"#b5c7de",4);
     });
     pts.forEach(([x,y],i)=>{
       const hit=!k&&active.includes(i);
-      c.fillStyle=hit?"#ffe07b":i===selected?tint:"#f4f9ff";
+      c.fillStyle=t.missing.includes(i)?"#78899f":hit?"#ffe07b":i===selected?tint:"#f4f9ff";
       c.beginPath();c.arc(x,y,hit||i===selected?7:3,0,2*Math.PI);c.fill();
       if($("labels").checked||i===selected){
         c.strokeStyle="#101520";c.lineWidth=3;c.strokeText(t.names[i],x+10,y-7);
         c.fillText(t.names[i],x+10,y-7);
       }
     });
-    c.fillStyle=tint;c.fillText("AB"[k]+"   /   "+n+(selected<0?" · joint missing":""),15,24);
+    c.fillStyle=tint;c.fillText("AB"[k]+"   /   "+n+(selected<0?" · joint missing":
+      t.missing.includes(selected)?" · unmapped":""),15,24);
     c.restore();
   });
   const [g,W,H]=surface(signal),dx=W/N;
@@ -263,7 +317,10 @@ function draw(){
     if(on)g.fillRect(l*dx,r*10/masks.length,Math.max(dx,1),9/masks.length);
   }));
   g.beginPath();g.strokeStyle="#67e7c5";
-  speeds.forEach((v,i)=>g.lineTo((i+.5)*dx,H-2-24*v/(peak||1)));g.stroke();
+  if(!A.missing.includes(j))speeds.forEach((v,i)=>g.lineTo((i+.5)*dx,H-2-20*v/(peak||1)));
+  g.stroke();
+  g.fillStyle="#ffbc79";
+  intervals.forEach(([a,b])=>g.fillRect(a*dx,10,Math.max(1,(b-a)*dx),3));
   line(g,[(f+.5)*dx,0],[(f+.5)*dx,H],"white",2);
 }
 function toggle(){

@@ -246,18 +246,25 @@ def load_config(path: Path, builder: str, out: Path | None = None,
     inputs = json.loads(os.environ.get("OMNIMO_BUILD_INPUTS", "{}")) if for_build else {}
     if for_build and out is None:
         raise ValueError("Specify --out outside raw and processed trees.")
+    if for_build and "smplx_model" in config:
+        config["smplx_model"] = inputs.get("model") or os.getenv("OMNIMO_SMPLX_MODEL") or config["smplx_model"]
     if inputs:
         roots = config.setdefault("roots", {})
         for key in roots:
             if key in inputs:
                 roots[key] = inputs[key]
-        if "transcripts" in roots and "transcripts" not in inputs and not root:
+        if config["name"] == "beat":
+            roots["sem"] = roots["raw"]
+        if "transcripts" in roots and "transcripts" not in inputs:
             roots["transcripts"] = os.environ["OMNIMO_SCRATCH"]
-        if "smplx_model" in config:
-            config["smplx_model"] = inputs.get("model") or os.getenv("OMNIMO_SMPLX_MODEL") or config["smplx_model"]
         for key in ("rate_table", "crosswalk", "capture_aliases", "index"):
             if key in inputs:
                 config[key] = inputs[key]
+        if "model_binding" in config and "model_digest" in inputs:
+            digest = Path(inputs["model_digest"]).read_text(encoding="ascii").strip()
+            if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+                raise ValueError("Expected a lowercase SHA-256 in --model-digest.")
+            config["model_binding"]["sha256"] = digest
         if "scratch" in config:
             config["scratch"] = os.environ["OMNIMO_SCRATCH"]
         if not root:
@@ -867,7 +874,13 @@ def summarise_tree(
             'summarised_from': 'output tree',
         }
 
+    written = sum(row["takes"] for row in groups.values())
+    target = config.get("expected", {}).get("takes")
+    incomplete = bool(failed or not written or any(row["errors"] for row in groups.values()))
     return {
+        "schema_version": 1,
+        "coverage": {"expected_groups": expected, "written_groups": len(groups),
+                     "expected_takes": target, "written_takes": written},
         'dataset':       config['name'],
         'version':       config['version'],
         'built_at':      prior.get('built_at') or now,
@@ -875,7 +888,8 @@ def summarise_tree(
         'config_sha256': config_sha256(config['__path__']),
         'built_by':      (stamp_from_group_metas(metas)
                           or prior.get('built_by') or config['__stamp__']),
-        'partial':       expected is not None and len(groups) < expected,
+        'partial':       incomplete or (expected is not None and len(groups) != expected)
+                         or (isinstance(target, int) and written != target),
         'target_fps':    fps,
         group_key:       groups,
         # Always present, even empty, so that a tree written by code that

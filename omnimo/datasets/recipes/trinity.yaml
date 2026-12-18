@@ -1,0 +1,82 @@
+name: trinity
+version: 1.2.0
+roots:
+  raw: ${DATASETS}/TrinityDataset
+  transcripts: ${DATASETS}/transcripts
+output: ${DATASETS}/processed/trinity-1.2.1
+published_output: true
+parser: trinity
+target_fps: 30
+resample: true
+motion_format:
+  rotations: sixd
+  root: world
+  dtype: float32
+releases:
+  tsg1:
+    label: Trinity Speech-Gesture I
+    dir: Trinity Speech-Gesture I
+    motion_glob: Motion/BVH_from_clap/*.bvh
+    audio_glob: Audio/*.wav
+    filename: NaturalTalking_(?P<take>\d+)
+    audio_name: NaturalTalking_{take:02d}.wav
+    motion_precut: true
+    alignment_columns:
+    - Take
+    - AudioStart
+    - MotionStart
+    expected_takes: 23
+    expected_joints: 56
+  tsg2:
+    label: Trinity Speech-Gesture II
+    dir: Trinity Speech-Gesture II
+    motion_glob: Motion/BVH/*.bvh
+    audio_glob: Audio/*.wav
+    filename: SpMo_(?P<day>\d+)-(?P<seq>\d+)_Day(?P<day2>\d+)_Take(?P<take>\d+)_mcp
+    audio_name: '{day}-{seq}.wav'
+    motion_precut: false
+    alignment_columns:
+    - Day
+    - Take
+    - AudioStart
+    - MotionStart
+    expected_takes: 25
+    expected_joints:
+    - 69
+    - 71
+    remove_constant_root_rotation: true
+    mapped_root_name: Hips
+    synthetic_standing_height: true
+integrity:
+  reference_clock: audio
+  expected_source_fps: 120
+  min_audio_coverage: 0.5
+  exclude: []
+intervals:
+  rounding: round
+  min_length: 1
+  clamp: true
+annotations:
+  strokes:
+    dir: Gesture_segmentation/Gesture_stroke_timings_TSG2
+    name: '{day}-{seq}_id.phrase'
+    clock: motion_raw
+    releases:
+    - tsg2
+    required: false
+modalities:
+  audio:
+    reader: wav
+  transcript:
+    path: '{transcripts}/trinity/{release}_{take}.json'
+    reader: whisper_json
+    source: asr
+    model: large-v3
+    words: true
+    clock: audio
+    required: false
+    note: offset_s comes from AlignmentTimes.csv; a take without it gets no text
+expected:
+  releases: 2
+  takes: 48
+known: {}

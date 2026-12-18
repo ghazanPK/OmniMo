@@ -69,9 +69,9 @@ class Transform(Protocol):
 class Pipeline:
     """Compose a sequence of transforms into a single Transform.
 
-    `RepresentationConverter` goes last: it emits arrays rather than
-    MotionClips, so nothing can follow it, and `fit_transform` raises if
-    something does.
+    A RepresentationConverter emits arrays. Follow it only with array
+    transforms such as Standardizer. For reversible conversion use the
+    ToArray and StandardScaler pair from omnimo.pipeline.preprocessing.
 
     Example
     -------
@@ -89,28 +89,29 @@ class Pipeline:
     def __init__(self, steps: list[tuple[str, Transform]]) -> None:
         self.steps = steps
 
-    def fit(self, clips: list[MotionClip]) -> Pipeline:
-        for _, transform in self.steps:
-            clips = transform.fit(clips).transform(clips)
+    def fit(self, clips: list[MotionClip], y=None) -> Pipeline:
+        self.fit_transform(clips, y)
         return self
 
-    def transform(self, clips: list[MotionClip]) -> list[MotionClip]:
-        for _, transform in self.steps:
-            clips = transform.transform(clips)
-        return clips
+    def transform(self, clips):
+        return self._run(clips, fit=False)
 
-    def fit_transform(self, clips: list[MotionClip]) -> list[MotionClip]:
-        for i, (name, transform) in enumerate(self.steps):
-            result = transform.fit(clips).transform(clips)
-            is_last = (i == len(self.steps) - 1)
-            if not is_last and result and not isinstance(result[0], MotionClip):
+    def fit_transform(self, clips: list[MotionClip], y=None):
+        return self._run(clips, fit=True)
+
+    def _run(self, clips, *, fit: bool):
+        for name, transform in self.steps:
+            if clips and isinstance(clips[0], np.ndarray) and isinstance(
+                transform, (JointSelector, CoordinateTransform, BoneLengthNormalizer,
+                            FpsResampler, Windower, RepresentationConverter)
+            ):
                 raise TypeError(
-                    f"Pipeline step '{name}' ({type(transform).__name__}) returned "
-                    f"{type(result[0]).__name__} instead of MotionClip. "
-                    f"RepresentationConverter must be the last step in the pipeline — "
-                    f"it outputs arrays, not MotionClips, so no further transforms can follow."
+                    f"Pipeline step '{name}' expects MotionClip inputs. Move it before "
+                    "the last step that converted clips to arrays."
                 )
-            clips = result
+            if fit:
+                transform.fit(clips)
+            clips = transform.transform(clips)
         return clips
 
     def inverse_transform(self, clips: list[MotionClip]) -> list[MotionClip]:
@@ -307,7 +308,9 @@ class CoordinateTransform:
         )
 
     def _invert(self, clip: MotionClip) -> MotionClip:
-        if clip.metadata.coordinate_space != self.space:
+        if clip.metadata.coordinate_space != self.space or (
+            self.space == 'root_relative' and clip.metadata.root_joint != self.root_joint
+        ):
             raise ValueError('Use the coordinate transform that produced this clip.')
         new_pos = clip.positions.copy()
         meta = copy(clip.metadata)
@@ -853,8 +856,10 @@ class FpsResampler:
             indices = np.arange(T_new) * int(step)
             meta = copy(clip.metadata)
             meta.fps_original = clip.fps
-            if clip.source_root is not None:
-                meta.tags = {**meta.tags, '_source_root': clip.source_root[indices]}
+            meta.tags = meta.tags.copy()
+            for key in ('_source_root', '_ref_trajectory', '_native_values'):
+                if key in meta.tags:
+                    meta.tags[key] = np.asarray(meta.tags[key])[indices]
             return MotionClip(
                 skeleton=clip.skeleton,
                 poses=clip.poses[indices],
@@ -876,11 +881,15 @@ class FpsResampler:
         meta = copy(clip.metadata)
         meta.fps_original = clip.fps
 
-        if clip.source_root is not None:
-            source_root = np.empty((T_new, 3), dtype=np.float32)
-            for k in range(3):
-                source_root[:, k] = np.interp(t_new, t_old, clip.source_root[:, k])
-            meta.tags = {**meta.tags, '_source_root': source_root}
+        meta.tags = meta.tags.copy()
+        # New samples have no source Euler winding to restore.
+        meta.tags.pop('_native_values', None)
+        for key in ('_source_root', '_ref_trajectory'):
+            if key in meta.tags:
+                track = np.asarray(meta.tags[key])
+                meta.tags[key] = np.column_stack([
+                    np.interp(t_new, t_old, track[:, k]) for k in range(3)
+                ]).astype(np.float32)
 
         return MotionClip(
             skeleton=clip.skeleton,
