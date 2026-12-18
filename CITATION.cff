@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: OmniMo
+message: "Cite OmniMo with the exact version and cite your source datasets separately."
+type: software
+authors:
+  - family-names: Ali
+    given-names: Ghazanfar
+version: 0.4.0a1
+license: Apache-2.0
