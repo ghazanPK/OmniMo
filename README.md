@@ -6,6 +6,7 @@
   <a href="#try-the-wave">Quick start</a> ·
   <a href="#compare-two-clips">Compare clips</a> ·
   <a href="#supported-public-datasets">Public datasets</a> ·
+  <a href="#train-a-small-model">Training examples</a> ·
   <a href="docs/mcp.md">MCP for agents</a> ·
   <a href="docs/reference.md">Reference</a>
 </p>
@@ -135,6 +136,29 @@ For your own data, run `omnimo datasets list` and check the [expected folder lay
 | Check a folder layout or add a parser | [Catalog](docs/catalog.md) · [Adapter example](tutorials/adapter.py) |
 | Port an existing PyMO workflow | [Migration guide](docs/migration.md) |
 | Troubleshoot paths, formats or optional dependencies | [CLI and Python reference](docs/reference.md) |
+
+## Train a small model
+
+Start with six generated arm motions, each paired with a caption and a WAV file.
+Build the dataset once, then run any example on CPU. No recordings or pretrained weights are needed.
+
+```sh
+python -m pip install ".[torch]"
+python tutorials/training/prepare.py .local/arm-demo
+python tutorials/training/motion_vae.py .local/arm-demo
+python tutorials/training/text_to_motion.py .local/arm-demo
+python tutorials/training/audio_to_motion.py .local/arm-demo
+```
+
+| Example | Input | Model to replace |
+| --- | --- | --- |
+| [Motion-to-motion VAE](tutorials/training/motion_vae.py) | 24 frames of arm rotations | Linear encoder, eight latent values and a linear decoder |
+| [Text-to-motion](tutorials/training/text_to_motion.py) | “Raise the left arm” | Bag of words and a two-layer network |
+| [Audio-to-motion](tutorials/training/audio_to_motion.py) | Two frequency bands per frame | Two layers shared across time |
+
+All three predict the same 24-frame motion window. Replace `Model` in one file and keep the
+[data loader and training loop](tutorials/training/common.py). The [training guide](docs/training.md)
+explains tensor shapes, validation and how to use your own processed tree.
 
 ## Use OmniMo with an agent
 
