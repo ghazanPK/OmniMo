@@ -11,12 +11,21 @@ from pathlib import Path
 
 CATALOG: dict[str, dict] = {}
 
+_NAMES = {
+    "100style": "100STYLE", "amass": "AMASS", "audio2photoreal": "Audio2Photoreal",
+    "bandai": "Bandai Namco", "beat": "BEAT", "beat2": "BEAT2", "cmu": "CMU MoCap",
+    "embody3d": "Embody 3D", "finedance": "FineDance", "kit_mmm": "KIT Motion–Language",
+    "lafan1": "LAFAN1", "mpi_embm": "MPI-EMBM", "seamless": "Seamless Interaction",
+    "seg": "SeG", "trinity": "Trinity Speech-Gesture", "twh": "Talking With Hands",
+    "zeggs": "ZeroEGGS", "babel": "BABEL", "finemotion": "FineMotion", "humanml3d": "HumanML3D",
+}
+
 
 def _entry(key, source, patterns, *, extra=None, optional="", version=None,
            kind="motion", limit="Only the listed layout is checked.", split=None):
     bvh = ".bvh" in patterns
     CATALOG[key] = {
-        "id": key, "type": kind, "source": source, "version": version,
+        "id": key, "name": _NAMES.get(key, key), "type": kind, "source": source, "version": version,
         "required": patterns.split(), "auxiliary": extra or {},
         "optional": optional.split(), "coordinates": "native, units and axes unverified",
         "subsets": ["styles"] if key == "100style" else [],
@@ -32,7 +41,7 @@ _hf = "https://huggingface.co/datasets/haiyangliu0/"
 _model = {"model": "SMPLX_NEUTRAL_2020.npz"}
 _entry("100style", "https://www.ianxmason.com/100style/", "Frame_Cuts.csv */*.bvh",
        version="raw", limit="Style prefix required. Cuts and inventory need separate checks.")
-CATALOG["100style"].update(archive="https://zenodo.org/records/8127870",
+CATALOG["100style"].update(archive="https://zenodo.org/records/8127870", fetch=True,
                            expected={"styles": 100, "takes": 810})
 _entry("bandai", _gh + "BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset",
        "*/data/*.bvh */data/*.json", limit="Two releases required. Vocabulary unchecked.")
@@ -321,3 +330,15 @@ def _capabilities():
 
 
 _capabilities()
+
+
+def public_datasets(kind=None):
+    """Return publisher listings, excluding file parsers. Access terms vary."""
+    if kind not in (None, "motion", "overlay"):
+        raise ValueError("Choose motion or overlay.")
+    fields = ("id", "name", "type", "source", "fetch", "build", "verification")
+    return [
+        {k: spec[k] for k in fields}
+        for _, spec in sorted(CATALOG.items())
+        if spec["source"] and spec["type"] != "file" and kind in (None, spec["type"])
+    ]

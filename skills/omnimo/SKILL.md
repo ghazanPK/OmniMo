@@ -4,11 +4,11 @@ description: Inspect motion files and processed trees, validate local motion cap
 ---
 
 Run `omnimo --version` and `omnimo --help` first. These examples target
-0.4.0a2. Stop on a missing command, incompatible version or missing extra.
+0.4.0a3. Stop on a missing command, incompatible version or missing extra.
 Report the mismatch and required dependency without changing environments.
 
 If the host already provides OmniMo MCP tools, check the server version and
-use tool discovery. Start with `catalog` or `inspect_motion`. Use
+use tool discovery. Start with `list_public_datasets`, `catalog` or `inspect_motion`. Use
 `motion_contacts` only with a known ground reference. Null means unavailable.
 Pass plain filenames in the configured folder. For requested output use
 `preview_motion` or `export_motion` only if advertised. Respect read-only mode.
@@ -26,8 +26,12 @@ apply when using the command line.
    For BEAT2 require the separate --beat-v1 folder with matching
    <speaker>/<stem>.csv labels and --model supplied by the user.
    Give official access guidance for missing inputs. Never access sessions,
-   accept terms, download gated files, transfer data, upload or train.
-   Acquisition is disabled in this preview.
+   accept terms, download gated files, upload or train.
+   Only 100STYLE has an optional public download. Plan offline with
+   `fetch_dataset` and `{"id":"100style"}` or the CLI fetch dry run.
+   Show the source, size, local destination and extraction options. Require
+   explicit user approval before transfer or resume. Use `confirm=true`
+   only when approved and the host enables downloads. Never guess URLs.
 4. Only on explicit request and validation success, use
    `omnimo datasets build 100style --raw RAW --styles Zombie --out NEW --json`.
    Choose a fresh separate output. Stop on conflicts. Never replace an existing

@@ -23,6 +23,8 @@ def parser():
     mcp = commands.add_parser("mcp", help="Serve local motion tools over MCP stdio")
     mcp.add_argument("--root", type=Path, required=True, help="Existing local motion folder")
     mcp.add_argument("--allow-write", action="store_true", help="Enable new previews and exports")
+    mcp.add_argument("--allow-download", choices=["100style"],
+                     help="Enable explicit publisher downloads for this ID only")
     for name in ("demo", "preview", "inspect", "export"):
         p = commands.add_parser(name)
         if name != "demo":
@@ -52,6 +54,8 @@ def parser():
         if name == "fetch":
             p.add_argument("--dest", type=Path, required=True)
             p.add_argument("--dry-run", action="store_true")
+            p.add_argument("--extract", action="store_true", help="Extract verified motion and cuts")
+            p.add_argument("--resume", action="store_true", help="Resume the same partial archive")
     return root
 
 
@@ -81,10 +85,9 @@ def run(a):
         if a.action == "info":
             return {"dataset":CATALOG[a.id]}
         if a.action == "fetch":
-            plan = {"enabled":False,"requests":[],"destination":a.dest,"manual":CATALOG[a.id]}
-            if a.dry_run:
-                return plan
-            raise ValueError("Acquisition disabled. See omnimo datasets info "+a.id+" for manual access.")
+            from .acquisition import fetch, plan
+            operation = plan if a.dry_run else fetch
+            return operation(a.id, a.dest, extract=a.extract, resume=a.resume)
         kwargs = {k:v for k,v in vars(a).items() if k in ("model","model_digest","beat_v1","amass_tree","transcripts","rate_table","index","crosswalk","capture_aliases","amass","rigs","assets") and v is not None}
         if a.action == "validate":
             return validate(a.id,a.raw,**kwargs)
@@ -131,7 +134,7 @@ def main():
         if a.command == "mcp":
             from .mcp import serve
             try:
-                return serve(a.root, a.allow_write)
+                return serve(a.root, a.allow_write, a.allow_download)
             except (OSError, ValueError, KeyboardInterrupt) as exc:
                 print(f"OmniMo MCP stopped: {exc}", file=sys.stderr)
                 return 2

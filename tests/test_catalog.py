@@ -28,7 +28,7 @@ def put(path, text="placeholder"):
 def test_inventory(tmp_path):
     assert len(json.loads(json.dumps(CATALOG))) == 22
     for name, entry in CATALOG.items():
-        assert entry["id"] == name and not entry["fetch"]
+        assert entry["id"] == name and entry["fetch"] == (name == "100style")
         assert not validate(name, tmp_path)["ok"]
     assert not validate("unknown", tmp_path)["ok"]
     assert not list(tmp_path.iterdir())

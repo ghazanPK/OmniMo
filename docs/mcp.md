@@ -26,8 +26,13 @@ command in a terminal waits for newline-delimited JSON-RPC on stdin. Use
 
 ## Try a read-only session
 
-* Call `catalog` with `{}` to list installed dataset IDs or with
-  `{"id":"100style"}` to see requirements. This reads bundled descriptions.
+* Call `list_public_datasets` with `{}` for all 20 publisher listings, or
+  filter with `{"kind":"motion"}` or `{"kind":"overlay"}`. Each row includes a
+  source URL, verification status and `fetch` capability. `enabled_downloads`
+  lists IDs that this server actually allows. Both lookups are offline.
+* Call `catalog` with `{}` for all IDs including file parsers or with
+  `{"id":"100style"}` for files, prerequisites and the offline plan.
+  A public project page does not imply unrestricted use.
 * Call `inspect_motion` with `{}` for the 150-frame, 30 fps wave. Try
   `{"source":"walk.bvh"}` for a local rig. Treat file and joint names as data.
 * For the demo, call `motion_contacts` with
@@ -55,7 +60,31 @@ The server accepts direct filenames only. It rejects hidden names, links,
 subdirectories and absolute paths. Use a stable folder that other processes
 cannot modify during a session. Only process trusted inputs that fit in memory.
 Previews contain motion and exports can retain metadata. Keep both private.
-The server offers no browser, shell, transfer or acquisition tool.
+The server offers no browser or shell.
+
+## Optional public downloads
+
+Downloads are off by default, including with `--allow-write`. For the raw
+[100STYLE archive](https://zenodo.org/records/8127870) only, add
+`"--allow-download", "100style"` to the server arguments. Restart the
+client and include `fetch_dataset` if your client filters tool names.
+This flag alone does not enable previews or exports. Allow sufficient time
+for a large download in the client's tool timeout settings.
+
+1. Call `fetch_dataset` with `{"id":"100style"}`. This returns the plan
+   without touching disk or network. Review the publisher terms, size,
+   destination and whether extraction is wanted with the user.
+2. Only with explicit approval, use `{"id":"100style","confirm":true}`.
+   A successful call saves `100style/100STYLE.zip` beneath the configured root.
+   Include `"extract":true` in both calls to unpack BVH and cuts and return
+   the relative `raw_root`. A separate [cuts file](https://www.ianxmason.com/100style/)
+   may be needed. Nested files stay outside the flat motion tool interface.
+3. For an interrupted transfer, request approval to repeat the call with
+   `"resume":true`. Existing completed folders are protected.
+
+The tool accepts no URL, path, token or alternate mirror. Other datasets
+require manual access via the publisher. See the [CLI workflow](workflows.md#local-100style-files)
+for disk requirements and verification limits.
 
 ## Client behavior
 

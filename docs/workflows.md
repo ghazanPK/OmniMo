@@ -44,17 +44,40 @@ Consult [Ian Mason's project](https://www.ianxmason.com/100style/) and
 publisher's usage and citation instructions. The intended raw archive is
 100STYLE.zip, about 1.5 GB. Skip the larger labeled download. Even a single
 style may require the whole raw archive and additional space for extraction.
-Check publisher checksums before opening anything. The route and integrity
-are unverified in this alpha. Automated transfer stays disabled.
+The offline plan lists the fixed Zenodo URL, estimated size, checksum and
+destination. The second command makes a real request. Run it only if you
+want the data and have reviewed the terms. Use a new destination outside
+your source checkout.
 
 ```sh
-omnimo datasets fetch 100style --dest ./data/100STYLE --dry-run
-omnimo datasets validate 100style --raw ./data/100STYLE/100STYLE
-omnimo datasets build 100style --raw ./data/100STYLE/100STYLE --styles Zombie --workers 1 --out ./demo/100style
+omnimo datasets fetch 100style --dest ./data/100STYLE --dry-run --extract
+```
+
+Optional transfer and extraction
+
+```sh
+omnimo datasets fetch 100style --dest ./data/100STYLE --extract
+```
+
+Omit `--extract` to keep only the archive. The downloader uses HTTPS and
+checks the publisher's MD5 for accidental corruption before extraction.
+It refuses redirects and caps the archive at 1.7 GB and extracted files at
+12 GB. It retains both when extracting. Only BVH files and Frame_Cuts.csv
+are copied. The live transfer and full archive layout remain untested.
+If interrupted, reuse the same destination with `--resume` to continue the
+hidden partial file. If a range is refused or the checksum fails, check the
+publisher record before trying a fresh destination. Never reuse unrelated partial files.
+
+Use the returned `raw_root` in place of `RAW` after checking `cuts_present`.
+For manual downloads use your own extracted folder.
+
+```sh
+omnimo datasets validate 100style --raw RAW
+omnimo datasets build 100style --raw RAW --styles Zombie --workers 1 --out ./demo/100style
 omnimo datasets inspect ./demo/100style
 ```
 
-The offline plan makes zero requests. Point raw at the inner directory
+Point `--raw` at the inner directory
 containing Frame_Cuts.csv and style folders. On Windows use
 `--raw ".\data\100STYLE\100STYLE"`. Obtain missing cuts from the author's
 page for the same revision. A cut must have a valid start and exclusive stop.

@@ -1,7 +1,8 @@
 # Local adapter catalog
 
 Each pattern starts at the supplied raw folder. File parsers take a path.
-All transfers are disabled. A layout check cannot establish usage rights,
+Only 100STYLE offers an optional archive download.
+A layout check cannot establish usage rights,
 release identity, complete content or scientific comparability.
 
 | Input | Parser or layer | Recipe | Required below raw | Additional inputs | Evidence | Limits |

@@ -1,4 +1,11 @@
-# OmniMo 0.4.0a2
+# OmniMo 0.4.0a3
+
+Explore public dataset sources in the README and offline through MCP.
+100STYLE adds optional, checksum-checked archive retrieval, resume and
+selective extraction. MCP downloads require a separate startup flag and
+explicit confirmation. Transfer tests use synthetic data.
+
+## 0.4.0a2
 
 Local agents can use `omnimo mcp --root MOTION_FOLDER` to inspect clips,
 measure contacts and explore the installed catalog over stdio. The optional
@@ -21,7 +28,7 @@ licensed body models are included. Validate local input layouts before use.
   annotations to a verified processed AMASS input. Use fresh destinations.
 * Supply an external clock for CMU and verified numeric body models when
   required. Legacy pickled models are disabled by default.
-* No automated acquisition is enabled. KIT-MMM canonical joins remain blocked.
+* KIT-MMM canonical joins remain blocked.
   Parser, layout and synthetic checks cannot establish full release coverage.
   Consult docs/support.md, docs/migration.md and docs/workflows.md.
 * This is an evaluation build. Check provenance before comparing prior trees.

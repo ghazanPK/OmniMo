@@ -52,6 +52,23 @@ def exchange(root, messages, *flags):
     return replies[1:]
 
 
+def test_stdio_download_opt_in_only_plans_by_default(tmp_path):
+    messages = [
+        *start(),
+        request("tools/list"),
+        call("fetch_dataset", id="100style", extract=True),
+        call("fetch_dataset", id="amass"),
+    ]
+    _, listing, plan, denied = exchange(tmp_path, messages, "--allow-download", "100style")
+    tools = {t["name"]: t for t in listing["result"]["tools"]}
+    assert "preview_motion" not in tools and "export_motion" not in tools
+    assert tools["fetch_dataset"]["annotations"]["openWorldHint"]
+    info = plan["result"]["structuredContent"]
+    assert info["extract"] and not info["downloaded"]
+    assert denied["result"]["isError"]
+    assert not list(tmp_path.iterdir())
+
+
 def test_stdio_read_only(tmp_path):
     messages = [
         request("tools/list"),
@@ -72,7 +89,9 @@ def test_stdio_read_only(tmp_path):
     assert init["result"]["serverInfo"]["version"] == omnimo.__version__
     assert ping["result"] == {}
     tools = listing["result"]["tools"]
-    assert {t["name"] for t in tools} == {"inspect_motion", "motion_contacts", "catalog"}
+    assert {t["name"] for t in tools} == {
+        "inspect_motion", "motion_contacts", "catalog", "list_public_datasets"
+    }
     assert all(t["annotations"]["readOnlyHint"] for t in tools)
     result = info["result"]
     assert result["structuredContent"] == json.loads(result["content"][0]["text"])

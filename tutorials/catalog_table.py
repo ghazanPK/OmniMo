@@ -3,7 +3,8 @@ from omnimo.catalog import CATALOG
 
 print("# Local adapter catalog\n")
 print("Each pattern starts at the supplied raw folder. File parsers take a path.")
-print("All transfers are disabled. A layout check cannot establish usage rights,")
+print("Only 100STYLE offers an optional archive download.")
+print("A layout check cannot establish usage rights,")
 print("release identity, complete content or scientific comparability.\n")
 print("| Input | Parser or layer | Recipe | Required below raw | Additional inputs | Evidence | Limits |")
 print("|---|---|---|---|---|---|---|")

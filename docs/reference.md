@@ -58,7 +58,7 @@ content stamps. Changed input order or mismatched pages require a new folder.
   AMASS motion and `--index` for FineMotion. Inspect partial and excluded
   counts before use. The output contains references. Load the motion separately.
 * Install a matching extra from the wheel with e.g.
-  `python -m pip install "./omnimo-0.4.0a2-py3-none-any.whl[ml]"`.
+  `python -m pip install "./omnimo-0.4.0a3-py3-none-any.whl[ml]"`.
   Use viz for Matplotlib, torch for tensors and ml for scikit-learn.
   HTML, SVG and the core pipeline work without those extras. Avoid unknown
   models. Only the low-level model reader has an explicit trusted legacy

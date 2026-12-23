@@ -6,7 +6,10 @@ directory. A slash marks each folder level, `*` matches within one level and
 `**` spans zero or more directories. File entries take one BVH path instead.
 
 ```python
-from omnimo.catalog import CATALOG, validate
+from omnimo.catalog import CATALOG, public_datasets, validate
+
+for row in public_datasets():  # Or filter by "motion" or "overlay".
+    print(row["name"], row["id"], row["source"], row["fetch"])
 
 for key, entry in CATALOG.items():
     print(key, entry["type"], entry["required"], entry["auxiliary"], entry["limitations"])
@@ -16,7 +19,11 @@ print(report["ok"], report["counts"], report["errors"])
 ```
 
 The catalog lists 17 motion layouts, three annotation overlays and two file-only
-checks. See the [installed drivers and input patterns](support.md). No download, extraction, conversion or join runs here.
+checks. See the [installed drivers and input patterns](support.md).
+`public_datasets()` excludes the two file parsers. A true `fetch` means
+OmniMo supports an [optional download](workflows.md#local-100style-files).
+Listing and validation are offline. [MCP](mcp.md#optional-public-downloads)
+requires separate permission to transfer an archive.
 Consult each entry's source for access and usage terms. All inputs stay local.
 Use a trusted, stationary directory without links or junctions.
 

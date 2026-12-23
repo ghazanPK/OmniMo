@@ -5,7 +5,7 @@
 <p align="center">
   <a href="#try-the-wave">Quick start</a> ·
   <a href="#compare-two-clips">Compare clips</a> ·
-  <a href="docs/support.md">Dataset support</a> ·
+  <a href="#supported-public-datasets">Public datasets</a> ·
   <a href="docs/mcp.md">MCP for agents</a> ·
   <a href="docs/reference.md">Reference</a>
 </p>
@@ -77,6 +77,39 @@ omnimo export walk.bvh --out full.omni
 
 Choose fresh filenames for outputs. Previews embed motion and any labels you include, so keep them as private as the source.
 
+## Supported public datasets
+
+Choose a dataset below to visit its project page. Use the ID in backticks with
+`omnimo datasets info ID` or ask an MCP agent for its requirements.
+Some publishers require registration, separate body models or agreement to their terms.
+
+| Motion | Datasets and OmniMo IDs |
+| --- | --- |
+| Locomotion and animation | [100STYLE](https://www.ianxmason.com/100style/) `100style` · [LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset) `lafan1` · [Bandai Namco](https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset) `bandai` |
+| Body motion | [AMASS](https://amass.is.tue.mpg.de/) `amass` · [CMU MoCap](https://mocap.cs.cmu.edu/info.php) `cmu` · [KIT Motion–Language](https://motion-annotation.humanoids.kit.edu/dataset/) `kit_mmm` |
+| Speech and gesture | [BEAT](https://huggingface.co/datasets/haiyangliu0/BEAT) `beat` · [BEAT2](https://huggingface.co/datasets/haiyangliu0/BEAT2/tree/main) `beat2` · [Trinity Speech-Gesture](https://trinityspeechgesture.scss.tcd.ie/) `trinity` · [ZeroEGGS](https://github.com/ubisoft/ubisoft-laforge-ZeroEGGS) `zeggs` · [SeG](https://github.com/LuMen-ze/Semantic-Gesticulator-Official) `seg` |
+| Social interaction | [Talking With Hands](https://github.com/facebookresearch/TalkingWithHands32M) `twh` · [Seamless Interaction](https://github.com/facebookresearch/seamless_interaction) `seamless` |
+| Body and face | [Embody 3D](https://github.com/facebookresearch/embody-3d) `embody3d` · [Audio2Photoreal](https://github.com/facebookresearch/audio2photoreal) `audio2photoreal` |
+| Dance and expression | [FineDance](https://github.com/li-ronghui/FineDance) `finedance` · [MPI-EMBM](https://doi.org/10.6084/m9.figshare.1220428.v1) `mpi_embm` |
+| Annotations on processed AMASS | [BABEL](https://babel.is.tue.mpg.de/data.html) `babel` · [HumanML3D](https://github.com/EricGuo5513/HumanML3D) `humanml3d` · [FineMotion](https://github.com/BizhuWu/FineMotion) `finemotion` |
+
+The [support matrix](docs/support.md) lists required files, extra inputs and verification for each adapter.
+Most converters are experimental. MPI-EMBM coverage is partial, and KIT-MMM supports XML parsing while conversion is blocked.
+The three annotation adapters need a compatible processed AMASS tree. BEAT-GENEA and PyMO are separate file-only parsers.
+
+### Optional downloads
+
+**100STYLE** is the first opt-in download. OmniMo checks the raw archive (about 1.5 GB) against
+the checksum on [Zenodo record 8127870](https://zenodo.org/records/8127870).
+Review the [download and extraction steps](docs/workflows.md#local-100style-files) before transferring files.
+All other entries link to the publisher for manual access.
+
+```sh
+omnimo datasets fetch 100style --dest ./data/100STYLE --dry-run
+```
+
+This prints a plan offline. Installation, inspection and dataset builds never download recordings.
+
 ## From recordings to training windows
 
 Try the [100STYLE walkthrough](docs/workflows.md#offline-100style-exercise) without downloading a dataset.
@@ -92,8 +125,7 @@ The 72 usable frames give you two 64-frame windows at stride 8.
 Each window has rotations shaped `(64, 52, 6)` and root translations shaped `(64, 3)`.
 Some joint slots hold rest defaults, so keep the availability masks with your arrays.
 
-For your own data, start with `omnimo datasets list`. The [support matrix](docs/support.md) covers **17 motion layouts**, **3 annotation overlays** and **2 file-only parsers**.
-Support varies by adapter. BABEL, HumanML3D and FineMotion attach labels to compatible processed AMASS motion.
+For your own data, run `omnimo datasets list` and check the [expected folder layout](docs/support.md) before starting a conversion.
 
 | If you want to… | Start here |
 | --- | --- |
@@ -113,7 +145,11 @@ omnimo mcp --root ./motions
 ```
 
 The client starts the server over standard input and output. By default it can inspect motion, estimate contacts and query the catalog.
-Add `--allow-write` to enable new previews and exports. With two clips in the folder, try a request like this.
+Ask it to **list public motion datasets and show which support downloads**.
+The `list_public_datasets` tool returns sources and adapter status. Use `catalog` for one dataset's inputs and plan.
+
+Downloads require [a separate opt-in](docs/mcp.md#optional-public-downloads) with `--allow-download 100style` and an explicit confirmed call.
+Use `--allow-write` for previews and exports. With two clips in the folder, try a request like this.
 
 > Compare `steps.omni` with `reference.omni` at the same playback time. Highlight foot contacts using a resting ankle height of 0.07 m and save a new HTML viewer.
 

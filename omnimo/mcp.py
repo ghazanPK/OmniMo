@@ -51,8 +51,14 @@ def _tool(name, description, properties, required=(), *, write=False):
 
 _READ = (
     _tool(
+        "list_public_datasets",
+        "List publisher links, IDs, adapter status and optional download support offline. "
+        "Filter by kind. Use catalog with an ID for prerequisites and a transfer plan.",
+        {"kind": {"type": "string", "enum": ["motion", "overlay"]}},
+    ),
+    _tool(
         "catalog",
-        "List offline dataset IDs or describe one installed adapter.",
+        "List all IDs or get a dataset's source, files, prerequisites and offline download plan.",
         {"id": {"type": "string"}},
     ),
     _tool(
@@ -68,6 +74,21 @@ _READ = (
         ("joints", "ground"),
     ),
 )
+_FETCH = _tool(
+    "fetch_dataset",
+    "Plan a pinned publisher archive under the motion folder. Only after explicit user approval "
+    "set confirm=true to download. Optional extract copies BVH and frame cuts. "
+    "Use resume only for this server's previous interrupted transfer.",
+    {
+        "id": {"type": "string", "enum": ["100style"]},
+        "confirm": {"type": "boolean", "default": False},
+        "extract": {"type": "boolean", "default": False},
+        "resume": {"type": "boolean", "default": False},
+    },
+    ("id",),
+    write=True,
+)
+_FETCH["annotations"]["openWorldHint"] = True
 _WRITE = (
     _tool(
         "preview_motion",
@@ -105,6 +126,10 @@ def _validate(schema, args):
         raise ToolError("Required arguments: " + ", ".join(schema["required"]))
     for key, value in args.items():
         kind = fields[key]["type"]
+        if "enum" in fields[key] and value not in fields[key]["enum"]:
+            raise ToolError(f"Choose {key} from the advertised options.")
+        if kind == "boolean" and type(value) is not bool:
+            raise ToolError(f"Provide true or false for {key}.")
         if kind == "string" and (not isinstance(value, str) or not value.strip()):
             raise ToolError(f"Provide a nonempty string for {key}.")
         if kind == "number" and (type(value) not in (int, float) or not math.isfinite(value)):
@@ -160,15 +185,44 @@ def _summary(mask):
     return {"frames": int(mask.sum()), "runs": runs[:100].tolist(), "truncated": len(runs) > 100}
 
 
-def _run(root, name, args):
-    if name == "catalog":
-        from .catalog import CATALOG
+def _run(root, name, args, allow_download=None):
+    if name in ("catalog", "list_public_datasets", "fetch_dataset"):
+        from .acquisition import AcquisitionError, fetch, plan
+        from .catalog import CATALOG, public_datasets
+
+        if name == "list_public_datasets":
+            return {
+                "datasets": public_datasets(args.get("kind")),
+                "enabled_downloads": [allow_download] if allow_download else [],
+            }
 
         if "id" not in args:
             return {"datasets": sorted(CATALOG)}
         if args["id"] not in CATALOG:
             raise ToolError("Unknown ID. Call catalog without arguments to list IDs.")
-        return {"dataset": CATALOG[args["id"]]}
+        key = args["id"]
+        if name == "catalog":
+            return {
+                "dataset": CATALOG[key],
+                "download_enabled": key == allow_download,
+                "plan": plan(key, key) if CATALOG[key]["fetch"] else None,
+            }
+        if key != allow_download:
+            raise ToolError("Download disabled for this dataset.")
+        options = {k: args.get(k, False) for k in ("extract", "resume")}
+        if not args.get("confirm", False):
+            return {**plan(key, key, **options), "downloaded": False}
+        try:
+            result = fetch(key, root / key, **options)
+        except AcquisitionError as exc:
+            raise ToolError(str(exc)) from exc
+        except FileExistsError as exc:
+            raise ToolError("Output exists. Resume only an interrupted download.") from exc
+        except OSError as exc:
+            raise ToolError("Check publisher availability, disk space and folder access.") from exc
+        if "raw_root" in result:
+            result["raw_root"] = Path(result["raw_root"]).relative_to(root).as_posix()
+        return {**result, "destination": key, "downloaded": True}
 
     if name == "preview_motion":
         path = _file(root, args["out"], (".html", ".svg"))
@@ -207,11 +261,11 @@ def _run(root, name, args):
     return {**result, "path": path.name}
 
 
-def _call(root, tool, args, version):
+def _call(root, tool, args, version, allow_download=None):
     try:
         _validate(tool["inputSchema"], args)
         with redirect_stdout(sys.stderr):
-            data = _run(root, tool["name"], args)
+            data = _run(root, tool["name"], args, allow_download)
         text = json.dumps(data, allow_nan=False)
         result = {"content": [{"type": "text", "text": text}]}
         if version >= "2025-06-18":
@@ -228,9 +282,14 @@ def _call(root, tool, args, version):
 
 
 class Session:
-    def __init__(self, root: Path, allow_write: bool):
+    def __init__(self, root: Path, allow_write: bool, allow_download: str | None = None):
         self.root = root
         self.tools = {t["name"]: t for t in _READ + (_WRITE if allow_write else ())}
+        self.allow_download = allow_download
+        if allow_download is not None:
+            if allow_download != "100style":
+                raise ValueError("No pinned download for that dataset.")
+            self.tools["fetch_dataset"] = _FETCH
         self.version = ""
         self.ready = False
 
@@ -275,17 +334,23 @@ class Session:
             name = params.get("name")
             if not isinstance(name, str) or name not in self.tools:
                 return error(-32602, "Unknown or disabled tool")
-            result = _call(self.root, self.tools[name], params.get("arguments", {}), self.version)
+            result = _call(
+                self.root,
+                self.tools[name],
+                params.get("arguments", {}),
+                self.version,
+                self.allow_download,
+            )
         else:
             return error(-32601, "Method not found")
         return {**response, "result": result}
 
 
-def serve(root: Path, allow_write: bool = False) -> int:
+def serve(root: Path, allow_write: bool = False, allow_download: str | None = None) -> int:
     """Handle one client's newline-delimited JSON-RPC messages until EOF."""
     if not root.is_dir():
         raise ValueError("Choose an existing local motion folder for --root.")
-    session = Session(root.resolve(strict=True), allow_write)
+    session = Session(root.resolve(strict=True), allow_write, allow_download)
     for line in sys.stdin.buffer:
         try:
             request = json.loads(line.decode("utf-8"))
