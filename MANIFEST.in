@@ -1,5 +1,6 @@
 include LICENSE NOTICE README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md CITATION.cff
 recursive-include docs *.md
+include docs/omnimo.svg
 recursive-include tutorials *.py
 recursive-include tests *.py
 recursive-include skills/omnimo *.md

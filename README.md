@@ -1,70 +1,128 @@
-# OmniMo
+<h1 align="center">
+  <img src="docs/omnimo.svg" alt="OmniMo — Motion capture for Python. A skeleton waves as a marker follows the speed of its right hand." width="100%">
+</h1>
 
-Open a motion file, inspect the original rig and turn a collection into training windows. On Python 3.12, install the local alpha wheel from its directory and run the offline demo.
+<p align="center">
+  <a href="#try-the-wave">Quick start</a> ·
+  <a href="#compare-two-clips">Compare clips</a> ·
+  <a href="docs/support.md">Dataset support</a> ·
+  <a href="docs/mcp.md">MCP for agents</a> ·
+  <a href="docs/reference.md">Reference</a>
+</p>
+
+**OmniMo** is a Python toolkit for inspecting, processing and comparing human motion.
+Trace a wrist through a wave, check when a foot leaves the ground, or turn a collection of recordings into training windows.
+
+## Try the wave
+
+Clone this repository, then run these commands from its root with **Python 3.12**.
 
 ```sh
-python -m pip install ./omnimo-0.4.0a2-py3-none-any.whl
-omnimo demo
+python -m pip install .
+omnimo demo --open
 ```
 
-Open the printed HTML path to play a five-second synthetic wave. Use
-`omnimo demo --open` to launch a browser. The preview needs no server, GPU
-or plotting library. Installation needs the core dependencies or a local wheel cache.
+Pick **RightHand** and leave **Trail** on. Scrub through the five-second wave, then play it at 0.25×.
+Watch the speed curve dip each time the hand changes direction. The animation above uses the same motion.
+
+The demo generates all 150 frames locally. The viewer is a standalone HTML file that works offline without a GPU or plotting library.
+On a headless machine, run `omnimo demo` and open the printed path in a browser later.
+
+## Compare two clips
+
+What disappears when you keep only one frame in six? Try it on the wave.
 
 ```python
 import omnimo as om
-clip = om.load("my walk.bvh")
-clip.preview()
+
+wave = om.demo()
+sparse = wave[::6].copy()
+sparse.fps = wave.fps / 6  # Keep the same five-second duration.
+
+print(wave.preview("compare.html", compare=sparse, frame=60))
 ```
 
-For a data-free first run, use `clip = om.demo()`. Drag to orbit, scrub,
-adjust speed and select a joint. A preview embeds motion and labels.
-Keep it as private as the original.
+Open `compare.html` and select **RightHand**. At two seconds, the left view shows frame 60 and the right shows frame 10.
+Both follow the same clock. Scrub a few frames forward to see the 5 fps hand hold a pose while the 30 fps hand moves.
 
-For local agents, run `omnimo mcp --root MOTION_FOLDER` through a stdio
-client. It starts read-only. See [MCP setup and examples](docs/mcp.md)
-for contact measurements and optional preview and export tools.
+Try the same comparison before and after [a reversible 6D rotation pipeline](tutorials/pipeline.py).
+You can also [overlay timed labels](tutorials/preview.py) or [estimate foot contacts](tutorials/events.py) when you know the ground height.
 
-## Inspect, slice and export
+## Bring your own motion
 
-```sh
-omnimo inspect "my walk.bvh" --json
-omnimo preview "my walk.bvh" --out "frame.svg"
-omnimo export "my walk.bvh" --out "my walk.omni"
-```
+Load a BVH file on its original rig and export the first 90 frames.
 
 ```python
-section = clip[:90].copy()
-section.save("section.omni")
-section.to_bvh("section.bvh")
-print(section.fps, section.skeleton, section.metadata.tags.get("units"))
+import omnimo as om
+
+walk = om.load("walk.bvh")
+print(len(walk), walk.fps, walk.skeleton)
+
+section = walk[:90].copy()
+section.preview("excerpt.html")
+section.save("excerpt.omni")
+section.to_bvh("excerpt.bvh")
 ```
 
-Choose new filenames. BVH has no reliable scale or up-axis declaration.
-Native loading keeps the original basis and channel orders. SJS retargeting
-requires a matching parser and mapping. Check source and canonical motion
-side by side before pooling clips.
+Native BVH loading keeps the original rig, axes and channel orders. BVH leaves scale and the up axis ambiguous, so verify both before measuring distances or comparing rigs.
+Use `.omni` to reopen a clip with its metadata and `.bvh` for other animation tools.
 
-## Explore the source distribution
+Prefer the terminal? These commands inspect the rig, save a pose and export the full take.
 
-Run these scripts from the unpacked source distribution after installing the wheel.
-Generated files stay in the current directory.
+```sh
+omnimo inspect walk.bvh --json
+omnimo preview walk.bvh --out pose.svg
+omnimo export walk.bvh --out full.omni
+```
 
-| Goal | Command or guide |
-|---|---|
-| Check the offline round trip | `python tutorials/offline.py` |
-| Fit a reversible 6D pipeline | `python tutorials/pipeline.py` or add `--sklearn` with the ml extra |
-| Inspect contact masks and missing evidence | `python tutorials/events.py` |
-| Process a generated subset and your own local inputs | [100STYLE and BEAT2](docs/workflows.md) |
-| Compare training windows | `python tutorials/splits.py` or add `--torch` with the torch extra |
-| Add a local adapter | `python tutorials/adapter.py` |
-| Move existing code | [PyMO migration](docs/migration.md) |
-| Find a parser and check folder depth | [Catalog](docs/catalog.md) and [support matrix](docs/support.md) |
-| Handle input errors and optional dependencies | [Reference](docs/reference.md) |
-| Guide a local assistant | [OmniMo skill](skills/omnimo/SKILL.md) |
+Choose fresh filenames for outputs. Previews embed motion and any labels you include, so keep them as private as the source.
 
-This alpha includes no datasets, annotation records, avatars, pretrained
-weights or body models. Acquire your own authorized inputs. The Apache 2.0
-license covers the software. Conversion does not anonymize recordings or
-grant redistribution rights. See [NOTICE](NOTICE), [citation](CITATION.cff),
-[contributing](CONTRIBUTING.md), [security](SECURITY.md) and [changes](CHANGELOG.md).
+## From recordings to training windows
+
+Try the [100STYLE walkthrough](docs/workflows.md#offline-100style-exercise) without downloading a dataset.
+Run these commands once from the repository root to generate a synthetic take, build a motion tree and read the first window.
+
+```sh
+python tutorials/style_fixture.py
+omnimo datasets build 100style --raw "synthetic raw" --styles Zombie --out "demo tree"
+python tutorials/windows.py "demo tree"
+```
+
+The 72 usable frames give you two 64-frame windows at stride 8.
+Each window has rotations shaped `(64, 52, 6)` and root translations shaped `(64, 3)`.
+Some joint slots hold rest defaults, so keep the availability masks with your arrays.
+
+For your own data, start with `omnimo datasets list`. The [support matrix](docs/support.md) covers **17 motion layouts**, **3 annotation overlays** and **2 file-only parsers**.
+Support varies by adapter. BABEL, HumanML3D and FineMotion attach labels to compatible processed AMASS motion.
+
+| If you want to… | Start here |
+| --- | --- |
+| Check a BVH round trip | [Offline example](tutorials/offline.py) |
+| Fit statistics on training takes only | [NumPy and optional PyTorch windows](tutorials/splits.py) |
+| Prepare local 100STYLE or BEAT2 inputs | [Dataset workflows](docs/workflows.md) |
+| Check a folder layout or add a parser | [Catalog](docs/catalog.md) · [Adapter example](tutorials/adapter.py) |
+| Port an existing PyMO workflow | [Migration guide](docs/migration.md) |
+| Troubleshoot paths, formats or optional dependencies | [CLI and Python reference](docs/reference.md) |
+
+## Use OmniMo with an agent
+
+Point a local MCP client at the installed `omnimo` executable and an existing folder of trusted clips.
+
+```sh
+omnimo mcp --root ./motions
+```
+
+The client starts the server over standard input and output. By default it can inspect motion, estimate contacts and query the catalog.
+Add `--allow-write` to enable new previews and exports. With two clips in the folder, try a request like this.
+
+> Compare `steps.omni` with `reference.omni` at the same playback time. Highlight foot contacts using a resting ankle height of 0.07 m and save a new HTML viewer.
+
+Use the measured height for your own rig. See [MCP configuration and examples](docs/mcp.md) or the [OmniMo agent skill](skills/omnimo/SKILL.md).
+
+## Project information
+
+OmniMo is in **alpha**. The [Apache 2.0 license](LICENSE) covers the software.
+Datasets, body models and pretrained weights are distributed separately by their owners.
+Follow the original terms and protect identifying information when sharing converted clips.
+
+[Changelog](CHANGELOG.md) · [Citation](CITATION.cff) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Notices](NOTICE)
