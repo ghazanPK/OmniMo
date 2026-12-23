@@ -20,6 +20,9 @@ def parser():
     root.add_argument("--debug", action="store_true", help="Show exception tracebacks")
     root.add_argument("--version", action="version", version=__version__)
     commands = root.add_subparsers(dest="command", required=True)
+    mcp = commands.add_parser("mcp", help="Serve local motion tools over MCP stdio")
+    mcp.add_argument("--root", type=Path, required=True, help="Existing local motion folder")
+    mcp.add_argument("--allow-write", action="store_true", help="Enable new previews and exports")
     for name in ("demo", "preview", "inspect", "export"):
         p = commands.add_parser(name)
         if name != "demo":
@@ -125,6 +128,13 @@ def main():
     result = {"schema":1,"version":__version__,"ok":True}
     try:
         a = parser().parse_args([v for v in args if v not in ("--json","--debug")])
+        if a.command == "mcp":
+            from .mcp import serve
+            try:
+                return serve(a.root, a.allow_write)
+            except (OSError, ValueError, KeyboardInterrupt) as exc:
+                print(f"OmniMo MCP stopped: {exc}", file=sys.stderr)
+                return 2
         payload = run(a)
         if "version" in payload:
             payload["recipe_version"] = payload.pop("version")

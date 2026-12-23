@@ -1,4 +1,11 @@
-# OmniMo 0.4.0a1
+# OmniMo 0.4.0a2
+
+Local agents can use `omnimo mcp --root MOTION_FOLDER` to inspect clips,
+measure contacts and explore the installed catalog over stdio. The optional
+`--allow-write` flag enables fresh previews, comparisons and exports.
+The server uses the core installation and requires no extra dependencies.
+
+## 0.4.0a1
 
 Local alpha for evaluation. The original MotionClip, shared skeleton,
 kinematics and processed windows underpin the new command-line and offline

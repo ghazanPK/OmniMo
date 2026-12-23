@@ -3,7 +3,7 @@
 Open a motion file, inspect the original rig and turn a collection into training windows. On Python 3.12, install the local alpha wheel from its directory and run the offline demo.
 
 ```sh
-python -m pip install ./omnimo-0.4.0a1-py3-none-any.whl
+python -m pip install ./omnimo-0.4.0a2-py3-none-any.whl
 omnimo demo
 ```
 
@@ -20,6 +20,10 @@ clip.preview()
 For a data-free first run, use `clip = om.demo()`. Drag to orbit, scrub,
 adjust speed and select a joint. A preview embeds motion and labels.
 Keep it as private as the original.
+
+For local agents, run `omnimo mcp --root MOTION_FOLDER` through a stdio
+client. It starts read-only. See [MCP setup and examples](docs/mcp.md)
+for contact measurements and optional preview and export tools.
 
 ## Inspect, slice and export
 

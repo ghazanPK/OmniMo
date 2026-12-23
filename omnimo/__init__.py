@@ -1,7 +1,7 @@
 """OmniMo provides motion clips, skeletons and processed dataset readers."""
 
 # Single source of the package version for packaging and provenance.
-__version__ = '0.4.0a1'
+__version__ = '0.4.0a2'
 __author__  = 'OmniMo Contributors'
 
 from pathlib import Path
