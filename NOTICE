@@ -16,9 +16,30 @@ limitations under the License.
 
 Corpus rights remain with their respective holders. Obtain permission for your use.
 
-The two mira-wave.webp renders include the Mira avatar, talking-avatar-kit by
-Ghazanfar Ali, licensed under CC BY 4.0. Built with MPFB from CC0 MakeHuman
-assets. Outfit: double-breasted trouser suit by MargaretToigo from the
-MakeHuman community (CC0). Retargeted, animated and rendered for OmniMo.
+The mira-wave.webp and mira-datasets.webp renders include the Mira avatar
+from talking-avatar-kit by Ghazanfar Ali, licensed under CC BY 4.0.
+Built with MPFB from CC0 MakeHuman assets. The double-breasted trouser
+suit is by MargaretToigo from the MakeHuman community (CC0).
+Retargeted, animated and rendered for OmniMo.
 https://github.com/ghazanPK/talking-avatar-kit
+https://creativecommons.org/licenses/by/4.0/
+
+The three performances in docs/mira-datasets.webp are excerpts retargeted
+to the shared skeleton, animated on Mira and rendered together in Blender.
+The walk is camera-tracked and the seated scene includes a stool. The source
+recordings have their own terms, separate from the Apache software license.
+
+Left — The 100STYLE Dataset by Ian Mason, HighKnees forward walk.
+https://www.ianxmason.com/100style/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Center — CMU Graphics Lab Motion Capture Database, trial 13_29.
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The collection of the data in this database was supported by NSF Grant #0196217.
+https://mocap.cs.cmu.edu/search.php?subjectnumber=13
+
+Right — Ekaterina Volkova (2014). MPI EMBM Database Mocap Files.
+Figshare, version 1. https://doi.org/10.6084/m9.figshare.1220428.v1
+Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/
