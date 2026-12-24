@@ -39,17 +39,22 @@ For a new capture system, [use an MCP agent to help build a local adapter](#brin
 
 ## Animate Mira
 
-**Three recordings, one character.** Watch Mira perform a high-knee walk
-from 100STYLE, jumping jacks from CMU and a seated gesture from MPI-EMBM.
-Each adapter maps its recording to the same 52 joints, so one exporter can
-drive Mira's rig with all three motions.
+**Three recordings, one character.** Each column shows the recording's original
+skeleton above Mira performing the same motion. The top row keeps each source's
+joint hierarchy and bone lengths. The bottom row uses one exporter to drive
+Mira from the shared 52-joint skeleton.
 
 <p align="center">
-  <img src="docs/mira-datasets.webp" width="100%" alt="Three simultaneous performances by Mira. Left, a high-knee walk from 100STYLE. Center, CMU jumping jacks. Right, a seated gesture from MPI-EMBM.">
+  <img src="docs/mira-datasets.webp" width="100%" alt="Original skeletons above Mira moving in sync. A 23-joint 100STYLE walk, 31-joint CMU jumping jacks and a 23-joint MPI-EMBM seated gesture. Gold marks the left upper arm in each source.">
 </p>
 
-Each column shows **3.2 seconds at the original speed**. The camera follows the
-walker. The walk spans 192 source frames and the other two motions span 384 each.
+**Follow the gold arm.** The two BVH recordings share a 23-joint hierarchy
+but have different proportions. Both call the highlighted joint `LeftShoulder`.
+CMU calls it `lhumerus` and has extra wrist and hand joints. All three adapters
+map it to `LeftUpperArm` at index 7.
+
+Each pair plays in sync for **3.2 seconds at the original speed**. The camera
+follows the walker. Counts include the root and exclude bone-tip markers.
 
 <sub>Motion by <a href="https://www.ianxmason.com/100style/">Ian Mason (100STYLE)</a>,
 the <a href="https://mocap.cs.cmu.edu/">CMU Graphics Lab</a> and
@@ -59,7 +64,7 @@ by Ghazanfar Ali. Retargeted and rendered for OmniMo.
 <a href="NOTICE">Credits and licenses</a>.</sub>
 
 <details>
-<summary><b>How to export all three motions with one loop</b></summary>
+<summary><b>Preview the original skeletons and animate Mira in one loop</b></summary>
 
 Use local recordings and the [original Mira model](docs/reference.md#animate-mira).
 Set the paths below to your own files. Keep the matching ASF skeleton beside the AMC.
@@ -76,14 +81,19 @@ recordings = [
     (MPIEmbmParser(), "seated.bvh", 390, "gesture.glb"),
 ]
 for adapter, source, start, output in recordings:
-    motion = adapter.parse(source)
+    motion, original = adapter.parse_with_source(source)
     stop = start + round(3.2 * motion.fps)
+    original[start:stop].preview(output.replace(".glb", "-source.html"))
     export_mira(motion[start:stop], "avatars/mira/mira.glb", output)
 ```
 
+`original` contains the source joints and bone-tip markers used to draw the
+top row. `motion` contains the shared skeleton used to animate Mira.
+
 `seated.bvh` is a placeholder for a local MPI-EMBM take. The starting frames
 are zero-based and specific to these excerpts. Choose a suitable range for your
-own takes. The loop creates three animated GLBs. We staged them together in
+own takes. The loop creates three standalone HTML viewers and three animated
+GLBs. Keep both private when working with restricted data. We staged the GLBs in
 Blender with a stool for the seated performance and rendered at 30 fps.
 
 </details>

@@ -24,8 +24,9 @@ Retargeted, animated and rendered for OmniMo.
 https://github.com/ghazanPK/talking-avatar-kit
 https://creativecommons.org/licenses/by/4.0/
 
-The three performances in docs/mira-datasets.webp are excerpts retargeted
-to the shared skeleton, animated on Mira and rendered together in Blender.
+The top row of docs/mira-datasets.webp shows the original skeletons in motion.
+The bottom row shows the same excerpts retargeted to the shared skeleton,
+animated on Mira and rendered together in Blender.
 The walk is camera-tracked and the seated scene includes a stool. The source
 recordings have their own terms, separate from the Apache software license.
 
