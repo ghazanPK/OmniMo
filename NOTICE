@@ -25,22 +25,30 @@ https://github.com/ghazanPK/talking-avatar-kit
 https://creativecommons.org/licenses/by/4.0/
 
 The top row of docs/mira-datasets.webp shows the original skeletons in motion.
-The bottom row shows the same excerpts retargeted to the shared skeleton,
-animated on Mira and rendered together in Blender.
+The middle row shows the same excerpts on OmniMo's 52-joint skeleton.
+The bottom row shows Mira performing those motions, rendered in Blender.
 The walk is camera-tracked and the seated scene includes a stool. The source
 recordings have their own terms, separate from the Apache software license.
 
-Left — The 100STYLE Dataset by Ian Mason, HighKnees forward walk.
+100STYLE — The 100STYLE Dataset by Ian Mason, HighKnees forward walk.
 https://www.ianxmason.com/100style/
 Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/
 
-Center — CMU Graphics Lab Motion Capture Database, trial 13_29.
+BEAT — English v0.2.1. Haiyang Liu, Zihao Zhu, Naoya Iwamoto, Yichen Peng,
+Zhengqing Li, You Zhou, Elif Bozkurt and Bo Zheng (2022).
+BEAT: A Large-Scale Semantic and Emotional Multi-Modal Dataset for
+Conversational Gestures Synthesis. Apache License 2.0 (see LICENSE).
+The BVH motion was excerpted, retargeted and rendered with hand close-ups.
+https://huggingface.co/datasets/haiyangliu0/BEAT
+https://pantomatrix.github.io/BEAT/
+
+CMU — CMU Graphics Lab Motion Capture Database, trial 13_29.
 The data used in this project was obtained from mocap.cs.cmu.edu.
 The collection of the data in this database was supported by NSF Grant #0196217.
 https://mocap.cs.cmu.edu/search.php?subjectnumber=13
 
-Right — Ekaterina Volkova (2014). MPI EMBM Database Mocap Files.
+MPI-EMBM — Ekaterina Volkova (2014). MPI EMBM Database Mocap Files.
 Figshare, version 1. https://doi.org/10.6084/m9.figshare.1220428.v1
 Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/

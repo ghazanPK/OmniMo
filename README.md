@@ -39,24 +39,29 @@ For a new capture system, [use an MCP agent to help build a local adapter](#brin
 
 ## Animate Mira
 
-**Three recordings, one character.** Each column shows the recording's original
-skeleton above Mira performing the same motion. The top row keeps each source's
-joint hierarchy and bone lengths. The bottom row uses one exporter to drive
-Mira from the shared 52-joint skeleton.
+**Four recordings, one skeleton, one character.** Read each column from top
+to bottom. The original rig keeps its joint hierarchy and bone lengths.
+OmniMo maps the motion to the same 52 joints in the middle row, then uses
+those rotations and the root trajectory to animate Mira.
 
 <p align="center">
-  <img src="docs/mira-datasets.webp" width="100%" alt="Original skeletons above Mira moving in sync. A 23-joint 100STYLE walk, 31-joint CMU jumping jacks and a 23-joint MPI-EMBM seated gesture. Gold marks the left upper arm in each source.">
+  <img src="docs/mira-datasets.webp" width="100%" alt="Four synchronized columns show a 100STYLE walk, a BEAT gesture, CMU jumping jacks and an MPI-EMBM seated gesture. Original rigs with 23, 75, 31 and 23 joints appear above their 52-joint versions and Mira. Insets show BEAT's left hand before and after mapping.">
 </p>
 
-**Follow the gold arm.** The two BVH recordings share a 23-joint hierarchy
-but have different proportions. Both call the highlighted joint `LeftShoulder`.
-CMU calls it `lhumerus` and has extra wrist and hand joints. All three adapters
-map it to `LeftUpperArm` at index 7.
+**Look at BEAT's left hand.** The original 75-joint BEAT rig has 23 joints
+in the fingers of each hand. The shared skeleton uses 15 per hand, three per
+finger. The insets exclude the wrist. Dim fingers in the other columns mark
+unmapped joints held at rest relative to the hand.
 
-Each pair plays in sync for **3.2 seconds at the original speed**. The camera
-follows the walker. Counts include the root and exclude bone-tip markers.
+**Follow the gold arm.** 100STYLE and MPI-EMBM call it `LeftShoulder`, BEAT
+calls it `LeftArm`, and CMU calls it `lhumerus`. All four become
+`LeftUpperArm` at index 7.
+
+All three rows play in sync for **3.2 seconds at the original speed**. The
+camera follows the walker. Full-body counts include the root and exclude End Sites.
 
 <sub>Motion by <a href="https://www.ianxmason.com/100style/">Ian Mason (100STYLE)</a>,
+<a href="https://huggingface.co/datasets/haiyangliu0/BEAT">Haiyang Liu et al. (BEAT)</a>,
 the <a href="https://mocap.cs.cmu.edu/">CMU Graphics Lab</a> and
 <a href="https://doi.org/10.6084/m9.figshare.1220428.v1">Ekaterina Volkova (MPI-EMBM)</a>.
 Mira from <a href="https://github.com/ghazanPK/talking-avatar-kit">Talking Avatar Kit</a>
@@ -64,7 +69,7 @@ by Ghazanfar Ali. Retargeted and rendered for OmniMo.
 <a href="NOTICE">Credits and licenses</a>.</sub>
 
 <details>
-<summary><b>Preview the original skeletons and animate Mira in one loop</b></summary>
+<summary><b>Preview both skeletons and animate Mira in one loop</b></summary>
 
 Use local recordings and the [original Mira model](docs/reference.md#animate-mira).
 Set the paths below to your own files. Keep the matching ASF skeleton beside the AMC.
@@ -73,28 +78,32 @@ to CMU trial 13_29. Check the rate for any other trial.
 
 ```python
 from omnimo.mira import export_mira
-from omnimo.parsers.datasets import CMUParser, MPIEmbmParser, Style100Parser
+from omnimo.parsers.datasets import BEATParser, CMUParser, MPIEmbmParser, Style100Parser
 
 recordings = [
     (Style100Parser(), "HighKnees_FW.bvh", 508, "walk.glb"),
+    (BEATParser(), "beat.bvh", 4280, "standing.glb"),
     (CMUParser(fps=120), "13_29.amc", 57, "jump.glb"),
     (MPIEmbmParser(), "seated.bvh", 390, "gesture.glb"),
 ]
 for adapter, source, start, output in recordings:
     motion, original = adapter.parse_with_source(source)
     stop = start + round(3.2 * motion.fps)
+    if stop > len(motion):
+        raise ValueError(f"Choose an earlier starting frame for {source}")
     original[start:stop].preview(output.replace(".glb", "-source.html"))
+    motion[start:stop].preview(output.replace(".glb", "-sjs.html"))
     export_mira(motion[start:stop], "avatars/mira/mira.glb", output)
 ```
 
-`original` contains the source joints and bone-tip markers used to draw the
-top row. `motion` contains the shared skeleton used to animate Mira.
+`beat.bvh` and `seated.bvh` stand for local BEAT English v0.2.1 and MPI-EMBM
+recordings. The starting frames are zero-based and specific to these excerpts.
+Choose a suitable range for your own takes.
 
-`seated.bvh` is a placeholder for a local MPI-EMBM take. The starting frames
-are zero-based and specific to these excerpts. Choose a suitable range for your
-own takes. The loop creates three standalone HTML viewers and three animated
-GLBs. Keep both private when working with restricted data. We staged the GLBs in
-Blender with a stool for the seated performance and rendered at 30 fps.
+For each recording, the loop writes two HTML viewers (original and shared)
+and one animated GLB. Keep all three private when working with restricted
+data. For the figure we sampled both skeletons and rendered Mira in Blender
+at 30 fps, with a stool for the seated performance.
 
 </details>
 
