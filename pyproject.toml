@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name        = "omnimo"
 dynamic     = ["version"]
-description = "Unified motion capture processing library for research"
+description = "Standardize motion capture datasets on one 52-joint skeleton for research and training."
 readme      = "README.md"
 license      = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
@@ -59,6 +59,7 @@ include = ["omnimo*"]
 namespaces = false
 
 [tool.setuptools.package-data]
+"omnimo" = ["mira-wave.webp"]
 "omnimo.sjs" = ["unity_humanoid.yaml"]
 "omnimo.datasets" = ["recipes/*.yaml"]
 

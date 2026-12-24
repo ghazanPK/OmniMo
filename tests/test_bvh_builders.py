@@ -25,6 +25,8 @@ def recipe(name, raw):
 def synthetic_bvh(path, name):
     """Render a stationary SJS-shaped rig with source channel names."""
     config = recipe(name, path.parent)
+    if name == "beat":
+        config["integrity"].update(expected_source_fps=30, expected_joints=75)
     mapped = {v: k for k, v in PARSERS[name].SJS_MAPPING.items()}
     skeleton = yaml.safe_load(SJS_YAML.read_text(encoding='utf8'))['joints']
     lines = ['HIERARCHY']
@@ -52,6 +54,8 @@ def synthetic_bvh(path, name):
         for child, data in skeleton.items():
             if data['parent'] == joint:
                 add(child)
+        if name == "beat" and joint.endswith("Distal"):
+            lines.extend(["End Site", "{", "OFFSET " + " ".join(str(x * 60) for x in offsets), "}"])
         if joint == 'Head':
             for i in range(config['integrity']['expected_joints'] - len(mapped)):
                 lines.extend([f'JOINT Auxiliary{i}', '{', 'OFFSET 0 1 0',

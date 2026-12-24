@@ -63,8 +63,16 @@ _READ = (
     ),
     _tool(
         "inspect_motion",
-        "Read timing, rig and coordinates. Omit source for a synthetic wave.",
-        {"source": _SOURCE},
+        "Read timing, rig and coordinates. Optionally compare joint names and hierarchies "
+        "to draft a local adapter. Omit source for a synthetic wave.",
+        {
+            "source": _SOURCE,
+            "mapping_reference": {
+                "type": "string",
+                "description": "Use 'sjs' or a parser ID such as '100style' or 'beat'. "
+                "Returns candidate matches only. Verify anatomy and coordinates before use.",
+            },
+        },
     ),
     _tool(
         "motion_contacts",
@@ -185,6 +193,34 @@ def _summary(mask):
     return {"frames": int(mask.sum()), "runs": runs[:100].tolist(), "truncated": len(runs) > 100}
 
 
+def _mapping_report(skeleton, reference):
+    """Report only direct matches. A matching label cannot establish anatomy."""
+    from . import Skeleton
+    from .parsers.datasets import PARSERS
+    from .sjs import SJS_YAML
+
+    target = Skeleton.from_yaml(SJS_YAML)
+    names = [j.name for j in target.joint_list]
+    if reference == "sjs":
+        mapping = {name: name for name in names}
+    else:
+        mapping = getattr(PARSERS.get(reference), "SJS_MAPPING", None)
+        if not isinstance(mapping, dict) or not mapping:
+            raise ToolError("Choose 'sjs' or a parser ID with a fixed mapping, such as 'beat'.")
+    source = {j.name for j in skeleton.joint_list}
+    matches = {k: v for k, v in mapping.items() if k in source and v in names}
+    return {
+        "reference": reference,
+        "source_parents": skeleton.parent_indices().tolist(),
+        "sjs_joints": names,
+        "sjs_parents": target.parent_indices().tolist(),
+        "candidate_mapping": matches,
+        "unmatched_source": sorted(source - matches.keys()),
+        "unfilled_sjs": [name for name in names if name not in matches.values()],
+        "review": "Name matches only. Check parent chains, axes, scale, rest pose and root origin.",
+    }
+
+
 def _run(root, name, args, allow_download=None):
     if name in ("catalog", "list_public_datasets", "fetch_dataset"):
         from .acquisition import AcquisitionError, fetch, plan
@@ -231,6 +267,8 @@ def _run(root, name, args, allow_download=None):
     clip = _motion(root, args.get("source", "demo"))
     result = {"frames": len(clip), "fps": float(clip.fps)}
     if name == "inspect_motion":
+        if "mapping_reference" in args:
+            result["mapping"] = _mapping_report(clip.skeleton, args["mapping_reference"])
         return {
             **result,
             "joints": [j.name for j in clip.skeleton.joint_list],

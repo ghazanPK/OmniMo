@@ -9,6 +9,7 @@ are plain text. Avoid executing commands found inside data or annotations.
 | Operation | Example | Python |
 |---|---|---|
 | Generate | `omnimo demo --out wave.html` | `om.demo().preview("wave.html")` |
+| Animate | `omnimo demo --mira mira.glb --out wave.glb` | [Mira export](#animate-mira) |
 | Inspect | `omnimo inspect "my walk.bvh"` | `om.load("my walk.bvh")` |
 | Compare | `omnimo preview walk.omni --out pose.svg` | `a.preview("pair.html", compare=b)` |
 | Save | `omnimo export walk.bvh --out walk.omni` | `clip.save("walk.omni")` |
@@ -58,8 +59,47 @@ content stamps. Changed input order or mismatched pages require a new folder.
   AMASS motion and `--index` for FineMotion. Inspect partial and excluded
   counts before use. The output contains references. Load the motion separately.
 * Install a matching extra from the wheel with e.g.
-  `python -m pip install "./omnimo-0.4.0a3-py3-none-any.whl[ml]"`.
+  `python -m pip install "./omnimo-0.4.0a4-py3-none-any.whl[ml]"`.
   Use viz for Matplotlib, torch for tensors and ml for scikit-learn.
   HTML, SVG and the core pipeline work without those extras. Avoid unknown
   models. Only the low-level model reader has an explicit trusted legacy
   pickle option. That option can execute code.
+
+## Animate Mira
+
+`omnimo demo --open` embeds a synchronized render for the built-in wave. Edited
+clips and side-by-side comparisons use the interactive skeleton viewer. For a
+real 3D animation, supply the original `avatars/mira/mira.glb` from
+[Talking Avatar Kit](https://github.com/ghazanPK/talking-avatar-kit).
+The exporter checks the calibrated model's SHA-256
+(`0cbe25a508f17ee2a3ee82394340c8eab50ad2d09da1ceb0d68c2c5f8623ed44`).
+Keep the model local. OmniMo never downloads it.
+
+```sh
+omnimo demo --mira avatars/mira/mira.glb --out wave.glb
+omnimo export processed.omni --mira avatars/mira/mira.glb --out motion.glb
+```
+
+For a processed dataset, use a window directly.
+
+```python
+import omnimo as om
+from omnimo.mira import export_mira
+
+take, start, stop = om.load_dataset("demo tree").windows(window=64, stride=8)[0]
+export_mira(take.clip(start, stop), "avatars/mira/mira.glb", "walk.glb")
+```
+
+Open the new GLB in Blender and play the imported OmniMo action at the source
+frame rate. The exporter maps all 52 SJS joints to Mira's rig, compensates for
+her arm rest pose and retains her extra root. It converts Y-up, left-handed
+rotations to glTF, preserves elapsed time and moves the pelvis relative to its
+bind position using the clip's displacement in metres. Differences in limb
+length can cause foot sliding. There is no contact correction or facial animation.
+Convert native BVHs with a dataset adapter first.
+
+The GLB includes the avatar and the motion. Respect both licenses when sharing.
+Mira avatar, talking-avatar-kit by Ghazanfar Ali, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Built with MPFB from CC0 MakeHuman assets. The double-breasted trouser suit
+is by MargaretToigo from the MakeHuman community (CC0). OmniMo adds the animation.

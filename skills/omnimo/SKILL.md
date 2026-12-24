@@ -4,7 +4,7 @@ description: Inspect motion files and processed trees, validate local motion cap
 ---
 
 Run `omnimo --version` and `omnimo --help` first. These examples target
-0.4.0a3. Stop on a missing command, incompatible version or missing extra.
+0.4.0a4. Stop on a missing command, incompatible version or missing extra.
 Report the mismatch and required dependency without changing environments.
 
 If the host already provides OmniMo MCP tools, check the server version and
@@ -12,6 +12,10 @@ use tool discovery. Start with `list_public_datasets`, `catalog` or `inspect_mot
 `motion_contacts` only with a known ground reference. Null means unavailable.
 Pass plain filenames in the configured folder. For requested output use
 `preview_motion` or `export_motion` only if advertised. Respect read-only mode.
+For a new local rig, use `inspect_motion` with `mapping_reference="sjs"` or
+a known parser ID if available. Compare parent chains and missing slots.
+Treat matching names as candidates. Verify units, axes, rest pose and root
+origin before using a local adapter. Inspect one retargeted take first.
 Check MCP errors and `isError` before using results. The CLI steps below
 apply when using the command line.
 

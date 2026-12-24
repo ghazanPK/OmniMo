@@ -1,8 +1,10 @@
 """Portable motion inspection. HTML embeds all frames, so treat it like the source."""
 from __future__ import annotations
 
+import base64
 import json
 from html import escape
+from importlib.resources import files
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -135,6 +137,27 @@ def _svg(tracks, masks, frame, plane, intervals, unavailable):
     return "".join(out) + "</svg>"
 
 
+def _wave_panel(clip):
+    """Only pair the rendered wave with its exact, unmodified synthetic motion."""
+    if (getattr(getattr(clip, "metadata", None), "source_format", None) != "synthetic"
+            or len(clip) != 150 or clip.fps != 30):
+        return ""
+    from .example import wave
+    original = wave()
+    if (not np.array_equal(clip.poses, original.poses)
+            or not np.array_equal(clip.positions, original.positions)
+            or clip.metadata.tags != original.metadata.tags
+            or [j.name for j in clip.skeleton.joint_list] !=
+            [j.name for j in original.skeleton.joint_list]):
+        return ""
+    data = files("omnimo").joinpath("mira-wave.webp").read_bytes()
+    src = base64.b64encode(data).decode("ascii")
+    return f"""<aside aria-label="Mira animation">
+<div id="mira" role="img" aria-label="Mira performing the same wave"
+style="background-image:url(data:image/webp;base64,{src})"></div>
+<small>Mira · Talking Avatar Kit by Ghazanfar Ali · CC BY 4.0 · Animated by OmniMo</small></aside>"""
+
+
 def _render(clip, compare=None, contacts=None, frame=0, plane="3d", svg=False, annotations=None):
     tracks = [_track(clip)]
     if compare is not None:
@@ -149,7 +172,8 @@ def _render(clip, compare=None, contacts=None, frame=0, plane="3d", svg=False, a
         raise ValueError("Use an .svg path for a fixed 2D plane.")
     payload = json.dumps([tracks, masks, frame, intervals, unavailable],
                          allow_nan=False, separators=(",", ":"))
-    return _PAGE.replace("__DATA__", payload.replace("<", r"\u003c"))
+    panel = _wave_panel(clip) if compare is None else ""
+    return _PAGE.replace("__MIRA__", panel).replace("__DATA__", payload.replace("<", r"\u003c"))
 
 
 def preview(clip: MotionClip, path: str | Path = "preview.html", *,
@@ -206,6 +230,13 @@ font:inherit;cursor:pointer;padding:8px 12px;max-width:100%}button:hover{border-
 main{background:radial-gradient(ellipse at center,#24334a,#151e2e);border:1px solid #303e55;
 border-radius:16px;overflow:hidden}canvas{display:block;width:100%}
 #scene{height:clamp(270px,52vh,670px);cursor:grab;touch-action:none}
+.stage{display:flex}.stage>*{flex:1;min-width:0}
+aside{display:grid;place-items:center;position:relative;container-type:size;
+background:radial-gradient(ellipse at center,#fff,#d5e7ef);color:#234055}
+aside small{position:absolute;bottom:4px;text-align:center;font-size:11px;color:inherit}
+#mira{width:min(100cqw,74cqh);aspect-ratio:4/5;background-size:1500% 1000%;
+background-repeat:no-repeat;filter:drop-shadow(2px 5px 5px #18344930)}
+@media(max-width:630px){aside small{font-size:9px}#mira{width:min(100cqw,65cqh)}}
 #scene:active{cursor:grabbing}nav{padding:14px;background:#192335}
 #seek{flex:1;min-width:100px}output{font-variant-numeric:tabular-nums}
 footer{margin-top:15px}#joint{max-width:230px}#info{line-height:1.8;margin-bottom:8px}
@@ -215,7 +246,7 @@ footer{margin-top:15px}#joint{max-width:230px}#info{line-height:1.8;margin-botto
 <header><strong><b>◈</b> OmniMo</strong><small>MOTION INSPECTOR</small>
 <small style="margin-left:auto">Drag to orbit · Scroll to zoom</small></header>
 <div id="info"></div>
-<main><canvas id="scene" aria-label="3D joint motion"></canvas>
+<main><div class="stage"><canvas id="scene" aria-label="3D joint motion"></canvas>__MIRA__</div>
 <canvas id="signal" aria-label="Selected joint speed and contact timeline"></canvas>
 <div id="caption" hidden></div>
 <nav><button id="play">Play</button><output id="clock"></output>
@@ -265,6 +296,8 @@ function feature(){
 }
 function draw(){
   const f=+seek.value,j=+joint.value,[c,w,h]=surface(scene),width=w/tracks.length;
+  const mira=$("mira");
+  if(mira)mira.style.backgroundPosition=(f%15*100/14)+"% "+(Math.floor(f/15)*100/9)+"%";
   $("clock").textContent=f+" / "+(N-1)+"  ·  "+(f/A.fps).toFixed(2)+" s";
   const active=masks.filter(([i,m])=>m[f]).map(([i])=>i);
   $("caption").textContent=intervals.filter(([a,b])=>a<=f&&f<b).map(x=>x[2]).join(" · ")||"—";
@@ -278,7 +311,7 @@ function draw(){
       tint=k?"#ffbc79":"#67e7c5";
     function project(point){
       const [x,y,z]=point.map((v,d)=>v-t.center[d]);
-      return [width/2+scale*(x*Math.cos(yaw)+z*Math.sin(yaw)),
+      return [width/2+(mira?-1:1)*scale*(x*Math.cos(yaw)+z*Math.sin(yaw)),
         h/2-scale*(y*Math.cos(pitch)+(x*Math.sin(yaw)-z*Math.cos(yaw))*Math.sin(pitch))];
     }
     for(let i=-10;i<=10;i++){

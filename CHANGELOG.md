@@ -1,4 +1,13 @@
-# OmniMo 0.4.0a3
+# OmniMo 0.4.0a4
+
+The README illustrates four source rigs and their shared 52-joint representation.
+The full-body PyTorch examples accept processed 100STYLE, HumanML3D on AMASS
+and BEAT English data as well as generated clips. MCP inspection can compare
+a new rig with an existing parser mapping or the shared skeleton.
+The offline demo pairs the wave with a synchronized Mira render. With a local
+copy of Mira, export SJS clips and training predictions as animated GLB files.
+
+## 0.4.0a3
 
 Explore public dataset sources in the README and offline through MCP.
 100STYLE adds optional, checksum-checked archive retrieval, resume and

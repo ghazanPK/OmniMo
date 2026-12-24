@@ -69,6 +69,30 @@ def test_stdio_download_opt_in_only_plans_by_default(tmp_path):
     assert not list(tmp_path.iterdir())
 
 
+def test_read_only_rig_report(tmp_path):
+    from tutorials.style_fixture import fixture
+
+    fixture(tmp_path)
+    source = tmp_path / "Zombie" / "Zombie_BR.bvh"
+    before = source.read_bytes()
+    messages = [
+        *start(),
+        call("inspect_motion", source=source.name, mapping_reference="100style"),
+        call("inspect_motion", mapping_reference="sjs"),
+        call("inspect_motion", mapping_reference="unknown"),
+    ]
+    _, info, demo, bad = exchange(source.parent, messages)
+    clip = info["result"]["structuredContent"]
+    report = clip["mapping"]
+    assert len(report["source_parents"]) == len(clip["joints"])
+    assert len(report["sjs_joints"]) == len(report["sjs_parents"]) == 52
+    assert report["candidate_mapping"]["LeftShoulder"] == report["sjs_joints"][7] == "LeftUpperArm"
+    assert "Chest3" in report["unmatched_source"] and len(report["unfilled_sjs"]) == 30
+    assert demo["result"]["structuredContent"]["mapping"]["unfilled_sjs"] == []
+    assert bad["result"]["isError"]
+    assert source.read_bytes() == before and list(source.parent.iterdir()) == [source]
+
+
 def test_stdio_read_only(tmp_path):
     messages = [
         request("tools/list"),

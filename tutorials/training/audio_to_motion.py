@@ -36,13 +36,14 @@ def audio(take, start, stop):
 class Model(nn.Module):
     def __init__(self, inputs, outputs, frames):
         super().__init__()
-        self.net = nn.Sequential(nn.Linear(inputs, 32), nn.ReLU(), nn.Linear(32, outputs))
+        self.net = nn.Sequential(nn.Linear(inputs, 32), nn.ReLU())
+        self.sjs_head = nn.Linear(32, outputs)
 
     def forward(self, x):
-        return self.net(x)  # Apply the same two layers at each frame.
+        return self.sjs_head(self.net(x))  # Apply the same two layers at each frame.
 
 
 if __name__ == "__main__":
     from common import run
 
-    run(Model, make_condition=lambda train: audio)
+    run(Model, "beat", make_condition=lambda train: audio)

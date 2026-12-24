@@ -25,13 +25,26 @@ def generate(raw):
             rig = clip.skeleton
             pulse = np.sin(np.pi * np.arange(FRAMES) / 24) ** 2
             clip.poses[:] = np.eye(3)
+
+            def turn(joint, axis, angle, clip=clip, rig=rig):
+                rotation = Rotation.from_euler(axis, angle[:, None], degrees=True)
+                clip.poses[:, rig.joint(joint).index] = rotation.as_matrix()
+
+            # Bend both knees as the arm rises. Counter-rotate the ankles and spine.
+            bend = 16 * pulse
+            turn("Spine", "x", -0.35 * bend)
+            turn("Head", "x", 0.35 * bend)
             for arm, sign in (("Left", 1), ("Right", -1)):
                 angle = sign * (75 - (arm == side) * peak * pulse)
-                joint = rig.joint(arm + "UpperArm").index
-                rotation = Rotation.from_euler("z", angle[:, None], degrees=True)
-                clip.poses[:, joint] = rotation.as_matrix()
+                turn(arm + "UpperArm", "z", angle)
+                turn(arm + "UpperLeg", "x", -bend)
+                turn(arm + "LowerLeg", "x", 2 * bend)
+                turn(arm + "Foot", "x", -bend)
+                for finger in ("Index", "Middle", "Ring", "Little"):
+                    turn(arm + finger + "Proximal", "z", sign * 1.5 * bend)
             offsets = np.tile(rig.offsets(), (FRAMES, 1, 1))
-            offsets[:, 0, 1] = 0.96
+            leg = sum(-rig.joint("Left" + joint).offset[1] for joint in ("LowerLeg", "Foot"))
+            offsets[:, 0, 1] = 0.96 - leg * (1 - np.cos(np.deg2rad(bend)))
             clip.positions, _ = forward_kinematics(clip.poses, offsets, rig.parent_indices())
             clip.save(raw / f"{name}.omni")
 
@@ -39,7 +52,7 @@ def generate(raw):
             envelope = (peak / 90) * np.sin(np.pi * t * FPS / 24) ** 2
             tone = 12000 * envelope * np.sin(2 * np.pi * pitch * t)
             wavfile.write(raw / f"{name}.wav", RATE, tone.astype(np.int16))
-            yield name, split, f"raise the {side.lower()} arm"
+            yield name, split, f"bend knees and raise the {side.lower()} arm"
 
 
 def prepare(root):

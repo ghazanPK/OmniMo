@@ -30,15 +30,27 @@ def test_prepare_and_split(tree):
 
 
 @pytest.mark.parametrize("script", ["motion_vae", "text_to_motion", "audio_to_motion"])
-def test_one_epoch(tree, script, monkeypatch, capsys):
+def test_one_epoch(tree, script, monkeypatch, capsys, tmp_path):
     pytest.importorskip("torch")
+    import numpy as np
+
     monkeypatch.syspath_prepend(str(SCRIPTS))
+    import common
+
+    predictions = []
+    monkeypatch.setattr(common, "export_mira", lambda clip, model, out: predictions.append(clip))
     path = str(SCRIPTS / f"{script}.py")
-    monkeypatch.setattr(sys, "argv", [path, str(tree), "--epochs", "1"])
+    monkeypatch.setattr(sys, "argv", [path, str(tree), "--epochs", "1",
+                                     "--mira", "model.glb", "--out", str(tmp_path / "pred.glb")])
     runpy.run_path(path, run_name="__main__")
+    clip, = predictions
+    assert clip.poses.shape == (24, 52, 3, 3)
+    np.testing.assert_allclose(np.linalg.det(clip.poses), 1, atol=1e-5)
+    np.testing.assert_allclose(clip.positions[0, 0], 0)
     output = capsys.readouterr().out
     assert "16 train, 8 val" in output
-    assert "-> (24, 12)" in output
+    assert "-> (24, 315)" in output
+    assert "Scored features: 315 of 315" in output
     assert "Epoch 1  train=" in output and "  val=" in output
 
 

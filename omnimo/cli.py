@@ -33,6 +33,8 @@ def parser():
             p.add_argument("--out", type=Path, required=name=="export")
         if name in ("demo", "preview"):
             p.add_argument("--open", action="store_true", help="Open the local page in a browser")
+        if name in ("demo", "export"):
+            p.add_argument("--mira", type=Path, help="Animate a local Mira model with --out FILE.glb")
     datasets = commands.add_parser("datasets").add_subparsers(dest="action", required=True)
     for name in ("list", "info", "validate", "build", "inspect", "fetch"):
         p = datasets.add_parser(name)
@@ -109,7 +111,12 @@ def run(a):
             out=Path(f"omnimo-preview-{i}.html")
     if out.exists() or out.is_symlink():
         raise FileExistsError("Destination exists. Choose a fresh --out path.")
-    if a.command=="export":
+    if getattr(a, "mira", None):
+        from .mira import export_mira
+        if getattr(a, "open", False):
+            raise ValueError("Use --open with the HTML demo. Open GLB files in a 3D viewer.")
+        export_mira(clip, a.mira, out)
+    elif a.command=="export":
         if out.suffix.lower()==".bvh":
             clip.to_bvh(out)
         elif out.suffix.lower()==".omni":

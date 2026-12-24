@@ -1,0 +1,366 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1506 922" width="1506" height="922" role="img" aria-labelledby="title desc">
+<title id="title">OmniMo · Different rigs. One skeleton.</title>
+<desc id="desc">Source skeletons shown schematically in the same pose. 100STYLE has 23 body joints. BEAT has 75 joints with extra neck, spine, finger and foot bones. BEAT2 and AMASS stage II share a 55-joint SMPL-X hierarchy, including the jaw and eyes, with different up axes. Source labels for the highlighted arm map to LeftUpperArm at index 7 on the shared 52-joint skeleton.</desc>
+<defs>
+  <radialGradient id="sky" cx="50%" cy="77%" r="68%"><stop stop-color="#10384a"/><stop offset="1" stop-color="#08192c"/></radialGradient>
+  <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#53839d" opacity=".35"/></pattern>
+  <style>
+    text {font-family:Arial,Helvetica,sans-serif;fill:#effbff}
+    .tag {font-size:19px;letter-spacing:2px;font-weight:bold;fill:#80e9d7}
+    .sub {font-size:21px;fill:#bdd3e4}
+    .joint {font-family:Consolas,monospace;font-size:24px;fill:#ffd069}
+    .dim {font-family:Consolas,monospace;font-size:32px;fill:#7ff6dc;font-weight:bold}
+  </style>
+</defs>
+<rect width="1506" height="922" fill="url(#sky)" rx="24"/>
+<text x="36" y="72" font-size="60" font-weight="800" letter-spacing="-2">Omni<tspan fill="#53e5c9">Mo</tspan></text>
+<text x="1470" text-anchor="end" y="67" font-weight="700" font-size="43" letter-spacing="-1">Different rigs. One skeleton.</text>
+<g transform="translate(32 108)">
+<rect width="344" height="398" rx="18" fill="#10293f" stroke="#2d4862"/>
+<text x="20" y="38" font-size="28" font-weight="bold">100STYLE</text>
+<text x="324" y="37" text-anchor="end" style="fill:#69befc" font-weight="bold" font-size="22">23 joints</text>
+<text x="21" y="67" class="sub">BVH · Body only</text>
+<g transform="translate(172 80) scale(1)" fill="#69befc" stroke-linecap="round">
+<circle cy="23" r="17" stroke="#69befc" stroke-width="1.8" fill="none" opacity=".55"/>
+<path fill="none" stroke="#69befc" stroke-width="4.2" d="M0 127L0 112M0 112L0 96M0 96L0 81M0 81L0 65M0 65L0 44M0 44L0 24M0 65L-15 56M-15 56L-35 61M-35 61L-74 83M-74 83L-110 68M0 127L-18 138M-18 138L-30 191M-30 191L-34 241M-34 241L-55 251M0 65L15 56M15 56L35 61M35 61L74 83M74 83L110 68M0 127L18 138M18 138L30 191M30 191L34 241M34 241L55 251"/>
+<path stroke="#69befc" stroke-width="1.7" d=""/>
+<g stroke="#08192c" stroke-width="1.3">
+<circle cx="0" cy="127" r="5.25"/>
+<circle cx="0" cy="112" r="5.25"/>
+<circle cx="0" cy="96" r="5.25"/>
+<circle cx="0" cy="81" r="5.25"/>
+<circle cx="0" cy="65" r="5.25"/>
+<circle cx="0" cy="44" r="5.25"/>
+<circle cx="0" cy="24" r="5.25"/>
+<circle cx="-15" cy="56" r="5.25"/>
+<circle cx="-35" cy="61" r="7" fill="#ffd069"/>
+<circle cx="-74" cy="83" r="5.25"/>
+<circle cx="-110" cy="68" r="5.25"/>
+<circle cx="-18" cy="138" r="5.25"/>
+<circle cx="-30" cy="191" r="5.25"/>
+<circle cx="-34" cy="241" r="5.25"/>
+<circle cx="-55" cy="251" r="5.25"/>
+<circle cx="15" cy="56" r="5.25"/>
+<circle cx="35" cy="61" r="5.25"/>
+<circle cx="74" cy="83" r="5.25"/>
+<circle cx="110" cy="68" r="5.25"/>
+<circle cx="18" cy="138" r="5.25"/>
+<circle cx="30" cy="191" r="5.25"/>
+<circle cx="34" cy="241" r="5.25"/>
+<circle cx="55" cy="251" r="5.25"/>
+</g>
+</g>
+<path d="M20 349H324" stroke="#31516c"/>
+<text x="172" y="381" text-anchor="middle" class="joint">LeftShoulder</text>
+</g>
+<g transform="translate(398 108)">
+<rect width="344" height="398" rx="18" fill="#10293f" stroke="#2d4862"/>
+<text x="20" y="38" font-size="28" font-weight="bold">BEAT</text>
+<text x="324" y="37" text-anchor="end" style="fill:#ff9784" font-weight="bold" font-size="22">75 joints</text>
+<text x="21" y="67" class="sub">BVH · Extended hands</text>
+<g transform="translate(172 80) scale(1)" fill="#ff9784" stroke-linecap="round">
+<circle cy="23" r="17" stroke="#ff9784" stroke-width="1.8" fill="none" opacity=".55"/>
+<path fill="none" stroke="#ff9784" stroke-width="4.2" d="M0 127L0 112M0 112L0 96M0 96L0 81M0 81L0 65M0 65L0 50M0 50L0 39M0 39L0 24M0 24L0 8M0 65L-15 56M-15 56L-35 61M-35 61L-74 83M-74 83L-110 68M0 127L-18 138M-18 138L-30 191M-30 191L-34 241M-34 241L-45 246M-45 246L-56 250M-56 250L-66 252M0 65L15 56M15 56L35 61M35 61L74 83M74 83L110 68M0 127L18 138M18 138L30 191M30 191L34 241M34 241L45 246M45 246L56 250M56 250L66 252"/>
+<path stroke="#ff9784" stroke-width="1.7" d="M-110 68L-113 56M-113 56L-115 50M-115 50L-116 44M-116 44L-118 38M-110 68L-116 63M-116 63L-121 58M-121 58L-127 52M-127 52L-133 47M-133 47L-139 42M-110 68L-125 64M-125 64L-133 62M-133 62L-142 60M-142 60L-149 58M-110 68L-118 70M-118 70L-125 72M-125 72L-133 73M-133 73L-141 75M-141 75L-148 77M-110 68L-115 73M-115 73L-120 77M-120 77L-125 82M-125 82L-130 87M-130 87L-135 92M110 68L113 56M113 56L115 50M115 50L116 44M116 44L118 38M110 68L116 63M116 63L121 58M121 58L127 52M127 52L133 47M133 47L139 42M110 68L125 64M125 64L133 62M133 62L142 60M142 60L149 58M110 68L118 70M118 70L125 72M125 72L133 73M133 73L141 75M141 75L148 77M110 68L115 73M115 73L120 77M120 77L125 82M125 82L130 87M130 87L135 92"/>
+<g stroke="#08192c" stroke-width="1.3">
+<circle cx="0" cy="127" r="5.25"/>
+<circle cx="0" cy="112" r="5.25"/>
+<circle cx="0" cy="96" r="5.25"/>
+<circle cx="0" cy="81" r="5.25"/>
+<circle cx="0" cy="65" r="5.25"/>
+<circle cx="0" cy="50" r="5.25"/>
+<circle cx="0" cy="39" r="5.25"/>
+<circle cx="0" cy="24" r="5.25"/>
+<circle cx="0" cy="8" r="5.25"/>
+<circle cx="-15" cy="56" r="5.25"/>
+<circle cx="-35" cy="61" r="7" fill="#ffd069"/>
+<circle cx="-74" cy="83" r="5.25"/>
+<circle cx="-110" cy="68" r="5.25"/>
+<circle cx="-113" cy="56" r="2.8"/>
+<circle cx="-115" cy="50" r="2.8"/>
+<circle cx="-116" cy="44" r="2.8"/>
+<circle cx="-118" cy="38" r="2.8"/>
+<circle cx="-116" cy="63" r="2.8"/>
+<circle cx="-121" cy="58" r="2.8"/>
+<circle cx="-127" cy="52" r="2.8"/>
+<circle cx="-133" cy="47" r="2.8"/>
+<circle cx="-139" cy="42" r="2.8"/>
+<circle cx="-125" cy="64" r="2.8"/>
+<circle cx="-133" cy="62" r="2.8"/>
+<circle cx="-142" cy="60" r="2.8"/>
+<circle cx="-149" cy="58" r="2.8"/>
+<circle cx="-118" cy="70" r="2.8"/>
+<circle cx="-125" cy="72" r="2.8"/>
+<circle cx="-133" cy="73" r="2.8"/>
+<circle cx="-141" cy="75" r="2.8"/>
+<circle cx="-148" cy="77" r="2.8"/>
+<circle cx="-115" cy="73" r="2.8"/>
+<circle cx="-120" cy="77" r="2.8"/>
+<circle cx="-125" cy="82" r="2.8"/>
+<circle cx="-130" cy="87" r="2.8"/>
+<circle cx="-135" cy="92" r="2.8"/>
+<circle cx="-18" cy="138" r="5.25"/>
+<circle cx="-30" cy="191" r="5.25"/>
+<circle cx="-34" cy="241" r="5.25"/>
+<circle cx="-45" cy="246" r="5.25"/>
+<circle cx="-56" cy="250" r="5.25"/>
+<circle cx="-66" cy="252" r="5.25"/>
+<circle cx="15" cy="56" r="5.25"/>
+<circle cx="35" cy="61" r="5.25"/>
+<circle cx="74" cy="83" r="5.25"/>
+<circle cx="110" cy="68" r="5.25"/>
+<circle cx="113" cy="56" r="2.8"/>
+<circle cx="115" cy="50" r="2.8"/>
+<circle cx="116" cy="44" r="2.8"/>
+<circle cx="118" cy="38" r="2.8"/>
+<circle cx="116" cy="63" r="2.8"/>
+<circle cx="121" cy="58" r="2.8"/>
+<circle cx="127" cy="52" r="2.8"/>
+<circle cx="133" cy="47" r="2.8"/>
+<circle cx="139" cy="42" r="2.8"/>
+<circle cx="125" cy="64" r="2.8"/>
+<circle cx="133" cy="62" r="2.8"/>
+<circle cx="142" cy="60" r="2.8"/>
+<circle cx="149" cy="58" r="2.8"/>
+<circle cx="118" cy="70" r="2.8"/>
+<circle cx="125" cy="72" r="2.8"/>
+<circle cx="133" cy="73" r="2.8"/>
+<circle cx="141" cy="75" r="2.8"/>
+<circle cx="148" cy="77" r="2.8"/>
+<circle cx="115" cy="73" r="2.8"/>
+<circle cx="120" cy="77" r="2.8"/>
+<circle cx="125" cy="82" r="2.8"/>
+<circle cx="130" cy="87" r="2.8"/>
+<circle cx="135" cy="92" r="2.8"/>
+<circle cx="18" cy="138" r="5.25"/>
+<circle cx="30" cy="191" r="5.25"/>
+<circle cx="34" cy="241" r="5.25"/>
+<circle cx="45" cy="246" r="5.25"/>
+<circle cx="56" cy="250" r="5.25"/>
+<circle cx="66" cy="252" r="5.25"/>
+</g>
+</g>
+<path d="M20 349H324" stroke="#31516c"/>
+<text x="172" y="381" text-anchor="middle" class="joint">LeftArm</text>
+</g>
+<g transform="translate(764 108)">
+<rect width="344" height="398" rx="18" fill="#10293f" stroke="#2d4862"/>
+<text x="20" y="38" font-size="28" font-weight="bold">BEAT2</text>
+<text x="324" y="37" text-anchor="end" style="fill:#c0abff" font-weight="bold" font-size="22">55 joints</text>
+<text x="21" y="67" class="sub">SMPL-X · Y-up</text>
+<g transform="translate(172 80) scale(1)" fill="#c0abff" stroke-linecap="round">
+<circle cy="23" r="17" stroke="#c0abff" stroke-width="1.8" fill="none" opacity=".55"/>
+<path fill="none" stroke="#c0abff" stroke-width="4.2" d="M0 127L0 106M0 106L0 86M0 86L0 65M0 65L0 44M0 44L0 24M0 65L-15 56M-15 56L-35 61M-35 61L-74 83M-74 83L-110 68M0 127L-18 138M-18 138L-30 191M-30 191L-34 241M-34 241L-55 251M0 65L15 56M15 56L35 61M35 61L74 83M74 83L110 68M0 127L18 138M18 138L30 191M30 191L34 241M34 241L55 251"/>
+<path stroke="#c0abff" stroke-width="1.7" d="M0 24L-9 14M0 24L9 14M0 24L0 34M-110 68L-113 56M-113 56L-116 46M-116 46L-118 38M-110 68L-121 58M-121 58L-131 49M-131 49L-139 42M-110 68L-125 64M-125 64L-138 61M-138 61L-149 58M-110 68L-125 72M-125 72L-137 74M-137 74L-148 77M-110 68L-120 77M-120 77L-128 85M-128 85L-135 92M110 68L113 56M113 56L116 46M116 46L118 38M110 68L121 58M121 58L131 49M131 49L139 42M110 68L125 64M125 64L138 61M138 61L149 58M110 68L125 72M125 72L137 74M137 74L148 77M110 68L120 77M120 77L128 85M128 85L135 92"/>
+<g stroke="#08192c" stroke-width="1.3">
+<circle cx="0" cy="127" r="5.25"/>
+<circle cx="0" cy="106" r="5.25"/>
+<circle cx="0" cy="86" r="5.25"/>
+<circle cx="0" cy="65" r="5.25"/>
+<circle cx="0" cy="44" r="5.25"/>
+<circle cx="0" cy="24" r="5.25"/>
+<circle cx="-9" cy="14" r="3.1"/>
+<circle cx="9" cy="14" r="3.1"/>
+<circle cx="0" cy="34" r="3.1"/>
+<circle cx="-15" cy="56" r="5.25"/>
+<circle cx="-35" cy="61" r="7" fill="#ffd069"/>
+<circle cx="-74" cy="83" r="5.25"/>
+<circle cx="-110" cy="68" r="5.25"/>
+<circle cx="-113" cy="56" r="3.1"/>
+<circle cx="-116" cy="46" r="3.1"/>
+<circle cx="-118" cy="38" r="3.1"/>
+<circle cx="-121" cy="58" r="3.1"/>
+<circle cx="-131" cy="49" r="3.1"/>
+<circle cx="-139" cy="42" r="3.1"/>
+<circle cx="-125" cy="64" r="3.1"/>
+<circle cx="-138" cy="61" r="3.1"/>
+<circle cx="-149" cy="58" r="3.1"/>
+<circle cx="-125" cy="72" r="3.1"/>
+<circle cx="-137" cy="74" r="3.1"/>
+<circle cx="-148" cy="77" r="3.1"/>
+<circle cx="-120" cy="77" r="3.1"/>
+<circle cx="-128" cy="85" r="3.1"/>
+<circle cx="-135" cy="92" r="3.1"/>
+<circle cx="-18" cy="138" r="5.25"/>
+<circle cx="-30" cy="191" r="5.25"/>
+<circle cx="-34" cy="241" r="5.25"/>
+<circle cx="-55" cy="251" r="5.25"/>
+<circle cx="15" cy="56" r="5.25"/>
+<circle cx="35" cy="61" r="5.25"/>
+<circle cx="74" cy="83" r="5.25"/>
+<circle cx="110" cy="68" r="5.25"/>
+<circle cx="113" cy="56" r="3.1"/>
+<circle cx="116" cy="46" r="3.1"/>
+<circle cx="118" cy="38" r="3.1"/>
+<circle cx="121" cy="58" r="3.1"/>
+<circle cx="131" cy="49" r="3.1"/>
+<circle cx="139" cy="42" r="3.1"/>
+<circle cx="125" cy="64" r="3.1"/>
+<circle cx="138" cy="61" r="3.1"/>
+<circle cx="149" cy="58" r="3.1"/>
+<circle cx="125" cy="72" r="3.1"/>
+<circle cx="137" cy="74" r="3.1"/>
+<circle cx="148" cy="77" r="3.1"/>
+<circle cx="120" cy="77" r="3.1"/>
+<circle cx="128" cy="85" r="3.1"/>
+<circle cx="135" cy="92" r="3.1"/>
+<circle cx="18" cy="138" r="5.25"/>
+<circle cx="30" cy="191" r="5.25"/>
+<circle cx="34" cy="241" r="5.25"/>
+<circle cx="55" cy="251" r="5.25"/>
+</g>
+</g>
+<path d="M20 349H324" stroke="#31516c"/>
+<text x="172" y="381" text-anchor="middle" class="joint">L_Shoulder</text>
+</g>
+<g transform="translate(1130 108)">
+<rect width="344" height="398" rx="18" fill="#10293f" stroke="#2d4862"/>
+<text x="20" y="38" font-size="28" font-weight="bold">AMASS</text>
+<text x="324" y="37" text-anchor="end" style="fill:#c0abff" font-weight="bold" font-size="22">55 joints</text>
+<text x="21" y="67" class="sub">SMPL-X stage II · Z-up</text>
+<g transform="translate(172 80) scale(1)" fill="#c0abff" stroke-linecap="round">
+<circle cy="23" r="17" stroke="#c0abff" stroke-width="1.8" fill="none" opacity=".55"/>
+<path fill="none" stroke="#c0abff" stroke-width="4.2" d="M0 127L0 106M0 106L0 86M0 86L0 65M0 65L0 44M0 44L0 24M0 65L-15 56M-15 56L-35 61M-35 61L-74 83M-74 83L-110 68M0 127L-18 138M-18 138L-30 191M-30 191L-34 241M-34 241L-55 251M0 65L15 56M15 56L35 61M35 61L74 83M74 83L110 68M0 127L18 138M18 138L30 191M30 191L34 241M34 241L55 251"/>
+<path stroke="#c0abff" stroke-width="1.7" d="M0 24L-9 14M0 24L9 14M0 24L0 34M-110 68L-113 56M-113 56L-116 46M-116 46L-118 38M-110 68L-121 58M-121 58L-131 49M-131 49L-139 42M-110 68L-125 64M-125 64L-138 61M-138 61L-149 58M-110 68L-125 72M-125 72L-137 74M-137 74L-148 77M-110 68L-120 77M-120 77L-128 85M-128 85L-135 92M110 68L113 56M113 56L116 46M116 46L118 38M110 68L121 58M121 58L131 49M131 49L139 42M110 68L125 64M125 64L138 61M138 61L149 58M110 68L125 72M125 72L137 74M137 74L148 77M110 68L120 77M120 77L128 85M128 85L135 92"/>
+<g stroke="#08192c" stroke-width="1.3">
+<circle cx="0" cy="127" r="5.25"/>
+<circle cx="0" cy="106" r="5.25"/>
+<circle cx="0" cy="86" r="5.25"/>
+<circle cx="0" cy="65" r="5.25"/>
+<circle cx="0" cy="44" r="5.25"/>
+<circle cx="0" cy="24" r="5.25"/>
+<circle cx="-9" cy="14" r="3.1"/>
+<circle cx="9" cy="14" r="3.1"/>
+<circle cx="0" cy="34" r="3.1"/>
+<circle cx="-15" cy="56" r="5.25"/>
+<circle cx="-35" cy="61" r="7" fill="#ffd069"/>
+<circle cx="-74" cy="83" r="5.25"/>
+<circle cx="-110" cy="68" r="5.25"/>
+<circle cx="-113" cy="56" r="3.1"/>
+<circle cx="-116" cy="46" r="3.1"/>
+<circle cx="-118" cy="38" r="3.1"/>
+<circle cx="-121" cy="58" r="3.1"/>
+<circle cx="-131" cy="49" r="3.1"/>
+<circle cx="-139" cy="42" r="3.1"/>
+<circle cx="-125" cy="64" r="3.1"/>
+<circle cx="-138" cy="61" r="3.1"/>
+<circle cx="-149" cy="58" r="3.1"/>
+<circle cx="-125" cy="72" r="3.1"/>
+<circle cx="-137" cy="74" r="3.1"/>
+<circle cx="-148" cy="77" r="3.1"/>
+<circle cx="-120" cy="77" r="3.1"/>
+<circle cx="-128" cy="85" r="3.1"/>
+<circle cx="-135" cy="92" r="3.1"/>
+<circle cx="-18" cy="138" r="5.25"/>
+<circle cx="-30" cy="191" r="5.25"/>
+<circle cx="-34" cy="241" r="5.25"/>
+<circle cx="-55" cy="251" r="5.25"/>
+<circle cx="15" cy="56" r="5.25"/>
+<circle cx="35" cy="61" r="5.25"/>
+<circle cx="74" cy="83" r="5.25"/>
+<circle cx="110" cy="68" r="5.25"/>
+<circle cx="113" cy="56" r="3.1"/>
+<circle cx="116" cy="46" r="3.1"/>
+<circle cx="118" cy="38" r="3.1"/>
+<circle cx="121" cy="58" r="3.1"/>
+<circle cx="131" cy="49" r="3.1"/>
+<circle cx="139" cy="42" r="3.1"/>
+<circle cx="125" cy="64" r="3.1"/>
+<circle cx="138" cy="61" r="3.1"/>
+<circle cx="149" cy="58" r="3.1"/>
+<circle cx="125" cy="72" r="3.1"/>
+<circle cx="137" cy="74" r="3.1"/>
+<circle cx="148" cy="77" r="3.1"/>
+<circle cx="120" cy="77" r="3.1"/>
+<circle cx="128" cy="85" r="3.1"/>
+<circle cx="135" cy="92" r="3.1"/>
+<circle cx="18" cy="138" r="5.25"/>
+<circle cx="30" cy="191" r="5.25"/>
+<circle cx="34" cy="241" r="5.25"/>
+<circle cx="55" cy="251" r="5.25"/>
+</g>
+</g>
+<path d="M20 349H324" stroke="#31516c"/>
+<text x="172" y="381" text-anchor="middle" class="joint">L_Shoulder</text>
+</g>
+<g stroke="#ffd069" fill="none" stroke-width="3" stroke-linecap="round">
+  <path d="M204 506 V515 Q204 539 228 539 H1278 Q1302 539 1302 515 V506"/>
+  <path d="M570 506 V515 Q570 539 594 539 M936 506 V515 Q936 539 912 539"/>
+  <path d="M753 539 V556"/>
+</g>
+<path d="M742 554 H764 L753 568Z" fill="#ffd069"/>
+<rect x="524" y="571" width="458" height="313" fill="url(#grid)"/>
+<ellipse cx="753" cy="884" rx="116" ry="13" fill="#62e7d4" opacity=".10"/>
+<text x="52" y="631" class="tag">SHARED JOINT SPACE</text>
+<text x="50" y="698" font-size="55" font-weight="bold">52 joints</text>
+<text x="52" y="742" font-size="26">22 body + 30 finger joints</text>
+<text x="52" y="823" class="joint" style="font-size:30px">LeftUpperArm [7]</text>
+<path d="M370 812 H551 L705 655" stroke="#ffd069" fill="none" stroke-width="2.7" stroke-dasharray="6 5"/>
+<circle cx="710" cy="649" r="18" fill="#ffd069" opacity=".23"/>
+<g transform="translate(753 574) scale(1.23)" fill="#63ebd6" stroke-linecap="round">
+<circle cy="23" r="17" stroke="#63ebd6" stroke-width="1.8" fill="none" opacity=".55"/>
+<path fill="none" stroke="#63ebd6" stroke-width="4.2" d="M0 127L0 106M0 106L0 86M0 86L0 65M0 65L0 44M0 44L0 24M0 65L-15 56M-15 56L-35 61M-35 61L-74 83M-74 83L-110 68M0 127L-18 138M-18 138L-30 191M-30 191L-34 241M-34 241L-55 251M0 65L15 56M15 56L35 61M35 61L74 83M74 83L110 68M0 127L18 138M18 138L30 191M30 191L34 241M34 241L55 251"/>
+<path stroke="#63ebd6" stroke-width="1.7" d="M-110 68L-113 56M-113 56L-116 46M-116 46L-118 38M-110 68L-121 58M-121 58L-131 49M-131 49L-139 42M-110 68L-125 64M-125 64L-138 61M-138 61L-149 58M-110 68L-125 72M-125 72L-137 74M-137 74L-148 77M-110 68L-120 77M-120 77L-128 85M-128 85L-135 92M110 68L113 56M113 56L116 46M116 46L118 38M110 68L121 58M121 58L131 49M131 49L139 42M110 68L125 64M125 64L138 61M138 61L149 58M110 68L125 72M125 72L137 74M137 74L148 77M110 68L120 77M120 77L128 85M128 85L135 92"/>
+<g stroke="#08192c" stroke-width="1.3">
+<circle id="Hips" cx="0" cy="127" r="5.25"/>
+<circle id="Spine" cx="0" cy="106" r="5.25"/>
+<circle id="Chest" cx="0" cy="86" r="5.25"/>
+<circle id="UpperChest" cx="0" cy="65" r="5.25"/>
+<circle id="Neck" cx="0" cy="44" r="5.25"/>
+<circle id="Head" cx="0" cy="24" r="5.25"/>
+<circle id="LeftShoulder" cx="-15" cy="56" r="5.25"/>
+<circle id="LeftUpperArm" cx="-35" cy="61" r="7" fill="#ffd069"/>
+<circle id="LeftLowerArm" cx="-74" cy="83" r="5.25"/>
+<circle id="LeftHand" cx="-110" cy="68" r="5.25"/>
+<circle id="LeftThumbProximal" cx="-113" cy="56" r="3.1"/>
+<circle id="LeftThumbIntermediate" cx="-116" cy="46" r="3.1"/>
+<circle id="LeftThumbDistal" cx="-118" cy="38" r="3.1"/>
+<circle id="LeftIndexProximal" cx="-121" cy="58" r="3.1"/>
+<circle id="LeftIndexIntermediate" cx="-131" cy="49" r="3.1"/>
+<circle id="LeftIndexDistal" cx="-139" cy="42" r="3.1"/>
+<circle id="LeftMiddleProximal" cx="-125" cy="64" r="3.1"/>
+<circle id="LeftMiddleIntermediate" cx="-138" cy="61" r="3.1"/>
+<circle id="LeftMiddleDistal" cx="-149" cy="58" r="3.1"/>
+<circle id="LeftRingProximal" cx="-125" cy="72" r="3.1"/>
+<circle id="LeftRingIntermediate" cx="-137" cy="74" r="3.1"/>
+<circle id="LeftRingDistal" cx="-148" cy="77" r="3.1"/>
+<circle id="LeftLittleProximal" cx="-120" cy="77" r="3.1"/>
+<circle id="LeftLittleIntermediate" cx="-128" cy="85" r="3.1"/>
+<circle id="LeftLittleDistal" cx="-135" cy="92" r="3.1"/>
+<circle id="LeftUpperLeg" cx="-18" cy="138" r="5.25"/>
+<circle id="LeftLowerLeg" cx="-30" cy="191" r="5.25"/>
+<circle id="LeftFoot" cx="-34" cy="241" r="5.25"/>
+<circle id="LeftToes" cx="-55" cy="251" r="5.25"/>
+<circle id="RightShoulder" cx="15" cy="56" r="5.25"/>
+<circle id="RightUpperArm" cx="35" cy="61" r="5.25"/>
+<circle id="RightLowerArm" cx="74" cy="83" r="5.25"/>
+<circle id="RightHand" cx="110" cy="68" r="5.25"/>
+<circle id="RightThumbProximal" cx="113" cy="56" r="3.1"/>
+<circle id="RightThumbIntermediate" cx="116" cy="46" r="3.1"/>
+<circle id="RightThumbDistal" cx="118" cy="38" r="3.1"/>
+<circle id="RightIndexProximal" cx="121" cy="58" r="3.1"/>
+<circle id="RightIndexIntermediate" cx="131" cy="49" r="3.1"/>
+<circle id="RightIndexDistal" cx="139" cy="42" r="3.1"/>
+<circle id="RightMiddleProximal" cx="125" cy="64" r="3.1"/>
+<circle id="RightMiddleIntermediate" cx="138" cy="61" r="3.1"/>
+<circle id="RightMiddleDistal" cx="149" cy="58" r="3.1"/>
+<circle id="RightRingProximal" cx="125" cy="72" r="3.1"/>
+<circle id="RightRingIntermediate" cx="137" cy="74" r="3.1"/>
+<circle id="RightRingDistal" cx="148" cy="77" r="3.1"/>
+<circle id="RightLittleProximal" cx="120" cy="77" r="3.1"/>
+<circle id="RightLittleIntermediate" cx="128" cy="85" r="3.1"/>
+<circle id="RightLittleDistal" cx="135" cy="92" r="3.1"/>
+<circle id="RightUpperLeg" cx="18" cy="138" r="5.25"/>
+<circle id="RightLowerLeg" cx="30" cy="191" r="5.25"/>
+<circle id="RightFoot" cx="34" cy="241" r="5.25"/>
+<circle id="RightToes" cx="55" cy="251" r="5.25"/>
+</g>
+</g>
+<path d="M1013 606 V848" stroke="#37576a"/>
+<text x="1064" y="631" class="tag">ONE MOTION FORMAT</text>
+<text x="1064" y="698" class="dim">T × 52 × 6</text>
+<text x="1064" y="735" font-size="25">Local joint rotations</text>
+<text x="1064" y="797" class="dim">T × 3</text>
+<text x="1064" y="834" font-size="25">Root position in metres</text>
+<text x="1064" y="879" class="sub">T = number of frames</text>
+</svg>

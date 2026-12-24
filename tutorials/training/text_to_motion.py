@@ -1,4 +1,4 @@
-"""A take-level caption predicts one motion window."""
+"""An aligned caption predicts one full-body motion window."""
 import torch
 from torch import nn
 
@@ -25,16 +25,15 @@ class Caption:
 class Model(nn.Module):
     def __init__(self, inputs, outputs, frames):
         super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(inputs, 32), nn.ReLU(), nn.Linear(32, frames * outputs),
-            nn.Unflatten(1, (frames, outputs)),
-        )
+        self.net = nn.Sequential(nn.Linear(inputs, 32), nn.ReLU())
+        self.sjs_head = nn.Linear(32, frames * outputs)
+        self.frames = frames
 
     def forward(self, x):
-        return self.net(x)
+        return self.sjs_head(self.net(x)).unflatten(1, (self.frames, -1))
 
 
 if __name__ == "__main__":
     from common import run
 
-    run(Model, make_condition=Caption)
+    run(Model, "amass", make_condition=Caption)

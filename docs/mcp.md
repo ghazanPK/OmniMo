@@ -43,6 +43,25 @@ command in a terminal waits for newline-delimited JSON-RPC on stdin. Use
   100 runs are returned per joint. Null indicates missing evidence, such as
   unknown BVH units or up axis. Zero means measured with no qualifying frames.
 
+## Inspect an in-house rig
+
+Use a trusted representative BVH in the motion folder. Call `inspect_motion` with
+`{"source":"studio.bvh","mapping_reference":"sjs"}` for exact SJS names, or use a
+fixed parser ID such as `"100style"` to compare against its source naming convention.
+The optional `mapping` report pairs `source_parents` with the returned `joints` and
+`sjs_parents` with `sjs_joints`. Parent indices are zero-based with −1 for the root.
+
+Review `candidate_mapping`, `unmatched_source` and `unfilled_sjs`. A name can
+mean different things on different rigs. For instance, 100STYLE's `LeftShoulder`
+drives `LeftUpperArm`, while BEAT's `LeftShoulder` drives `LeftShoulder`.
+Verify joint ancestry, units, axes, rest pose and the root convention with the rig owner.
+
+A coding agent can use the report and the [example adapter](../tutorials/adapter.py)
+to draft local parser code and tests. Read-only inspection performs no registration,
+code execution or retargeting. Keep mappings for private rigs in your own project.
+Use [the parser workflow](workflows.md#add-a-parser) to check one converted take before
+adding a corpus builder. Files in a new format need a reader first.
+
 ## Create a local comparison
 
 To enable writes, append `"--allow-write"` to the configured argument list
